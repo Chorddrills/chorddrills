@@ -113,7 +113,9 @@ h1.logo{margin:4px 0 12px;line-height:1}
 
 sup.jzs{font-size:.62em;font-weight:600;vertical-align:baseline;position:relative;top:-.55em;margin-left:1px;line-height:0}
 .ch sup{font-size:.62em;font-weight:600;vertical-align:baseline;position:relative;top:-.55em;margin-left:1px}
-.ch .nm{font-size:.72rem;color:var(--mut);font-weight:400;white-space:nowrap}
+.ch .nm{font-size:.8rem;color:var(--mut);font-weight:400;white-space:nowrap}
+.ch .nm.cn{font-size:1.05rem;font-weight:600;color:var(--fg);opacity:.78}
+.ch.cur .nm.cn{opacity:1}
 .ch.cur .r{color:var(--ac)}
 .ch.done{opacity:.4}
 .metro{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 8px}
@@ -715,9 +717,9 @@ const nameItems=(c,cnt)=>progNames(c).map((x,i)=>c.prog.rep&&c.prog.rep[i]?'%':x
 function labelPair(c,i){if(c.prog.rep&&c.prog.rep[i])return['%',''];const t=c.prog.t[i],m=t.match(/^([b#]?)(VII|VI|IV|V|III|II|I)(.*)$/),q=m[3],hide=$('diaOnly').checked&&!c.prog.nohide&&isStd(t,c.prog.m);return[(m[1]==='b'?'♭':m[1]==='#'?'♯':'')+m[2],hide?'':q in QP?QP[q]:q]}
 function tilesHtml(c){const p=c.prog,bl=p.bl||p.t.map(()=>1),sh=c.shown||0,names=progNames(c);let k=0,h='';
  bl.forEach(len=>{let inner='',on=false;for(let j=0;j<len;j++,k++){const i=k,[r,q]=labelPair(c,i),rep=!!(p.rep&&p.rep[i]),deg=`${r}${q?`<sup>${q}</sup>`:''}`;if(i===c.step)on=true;
-  let main=deg,sub=i<sh?names[i]:'';
-  if(DISP==='both')sub=names[i];else if(DISP==='chord'){main=rep?'%':names[i];sub=i<sh?(rep?names[i]:deg):''}
-  inner+=`<span class="ch${i===c.step?' cur':i<c.step?' done':''}"><span class="r">${main}</span>${sub?`<span class="nm">${sub}</span>`:''}</span>`}
+  let main=deg,sub=i<sh?names[i]:'',sn=true;
+  if(DISP==='both')sub=names[i];else if(DISP==='chord'){main=rep?'%':names[i];sub=i<sh?(rep?names[i]:deg):'';sn=!!rep}
+  inner+=`<span class="ch${i===c.step?' cur':i<c.step?' done':''}"><span class="r">${main}</span>${sub?`<span class="nm${sn?' cn':''}">${sub}</span>`:''}</span>`}
   h+=`<div class="tile${on?' on':''}">${inner}</div>`});
  return`<div class="tiles" style="--n:${perRow()}">${h}</div>`}
 let triManual=false,triAuto=false;
@@ -772,9 +774,9 @@ function pickWander(){const p=PROGS[+$('wdPat').value]||PROGS[0],c={key:'',mode:
  wdAdd(c,Math.floor(Math.random()*12));extendWander(c);c.key=c.prog.ks[0];c.mode=c.prog.md[0];c.prog.line=`${p.n} · ${WDM[$('wdMove').value][0]} · endlos`;return c}
 function wanderHtml(c){const p=c.prog,cl=p.cl,ci=cl.findIndex(x=>c.step<x.start+x.len),from=Math.max(0,ci-1),cnt=Math.max(2,Math.min(perRow(),6)),to=Math.min(cl.length,from+cnt),sh=c.shown||0;let h='';
  for(let k=from;k<to;k++){const x=cl[k],on=k===ci;let inner='';
-  for(let j=0;j<x.len;j++){const i=x.start+j,t=p.t[i],[r,q]=labelTok(t),deg=`${r}${q?`<sup>${q}</sup>`:''}`,nm=chordTok(x.key,t);let main=deg,sub=i<sh?nm:'';
-   if(DISP==='both')sub=nm;else if(DISP==='chord'){main=nm;sub=i<sh?deg:''}
-   inner+=`<span class="ch${i===c.step?' cur':i<c.step?' done':''}"><span class="r">${main}</span>${sub?`<span class="nm">${sub}</span>`:''}</span>`}
+  for(let j=0;j<x.len;j++){const i=x.start+j,t=p.t[i],[r,q]=labelTok(t),deg=`${r}${q?`<sup>${q}</sup>`:''}`,nm=chordTok(x.key,t);let main=deg,sub=i<sh?nm:'',sn=true;
+   if(DISP==='both')sub=nm;else if(DISP==='chord'){main=nm;sub=i<sh?deg:'';sn=false}
+   inner+=`<span class="ch${i===c.step?' cur':i<c.step?' done':''}"><span class="r">${main}</span>${sub?`<span class="nm${sn?' cn':''}">${sub}</span>`:''}</span>`}
   h+=`<div class="wcell${on?' on':''}"><div class="kn">${x.key}-${x.mode}</div><div class="tile${on?' on':''}">${inner}</div></div>`}
  return`<div class="tiles wd" style="--n:${to-from}">${h}</div>`}
 /* ===== Zwei Akkorde im Wechsel (Vamp) mit Analyse der Beziehung ===== */
@@ -858,13 +860,13 @@ function sqInit(){const step=Math.abs(SQORD[$('scOrd').value][1]),rs=ROOTS.map((
 function sqAdv(st){const step=SQORD[$('scOrd').value][1];let g=0;do{st.pc=((st.pc+step)%12+12)%12;st.k++;if(st.k>=st.L){st.k=0;st.ti++}g++}while(!scSel.roots.has(ROOTS[st.pc])&&g<13)}
 const sqPick=(st,types)=>({root:ROOTS[st.pc],ty:types[st.ti%types.length]});
 function scPick(avoid){const roots=[...scSel.roots],types=SCALES.filter(s=>scSel.types.has(s.n));if(!roots.length||!types.length)return null;let root,ty,t=0;do{root=roots[Math.floor(Math.random()*roots.length)];ty=types[Math.floor(Math.random()*types.length)];t++}while(roots.length*types.length>1&&ty.n+root===avoid&&t<40);return{root,ty}}
-function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);const roots=[...scSel.roots],types=SCALES.filter(s=>scSel.types.has(s.n));
+function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);[...H].forEach(x=>{if(!PH.has(x))H.delete(x)});const roots=[...scSel.roots],types=SCALES.filter(s=>scSel.types.has(s.n));
  if(!roots.length||!types.length){$('scName').textContent='Wähl Tonarten und Skalen';$('scPair').innerHTML='';$('scHow').textContent='';return}
  const mode=$('scTask').value,kind=mode==='name'?'name':'play';let pk;
  if(mode==='seq'){if(!SQ||SQ.sig!==sqSig())SQ=sqInit();else if(SQ.started&&!keep)sqAdv(SQ);SQ.started=true;pk=sqPick(SQ,types);const nx=Object.assign({},SQ);sqAdv(nx);SKN=sqPick(nx,types);scLast=pk.ty.n+pk.root}
  else{pk=SKN&&scSel.roots.has(SKN.root)&&scSel.types.has(SKN.ty.n)?SKN:scPick(scLast);scLast=pk.ty.n+pk.root;SKN=scPick(scLast)}
  const root=pk.root,ty=pk.ty,tones=scTones(root,ty),n=tones.length;
- SK={kind,root,ty,tones,n,step:0,errs:0,done:false,rev:false,bad:-1,tried:false,rootPc:parse(root).semi,ord:mode==='seq'?$('scOrd').value:null,t0:Date.now()};
+ SK={kind,root,ty,tones,n,step:0,errs:0,done:false,rev:false,bad:-1,tried:false,pend:[],anc:null,m0:null,m0s:[],rootPc:parse(root).semi,ord:mode==='seq'?$('scOrd').value:null,t0:Date.now()};
  if(kind==='play'){const oct=+$('scOct').value,dir=$('scDir').value,hand=$('scHand').value,up=[];for(let i=0;i<=n*oct;i++)up.push(i);
   const B=hand==='B',fR=$('scFing').checked?fingering(root,ty,B?'R':hand,up.length):null,fL=B&&$('scFing').checked?fingering(root,ty,'L',up.length):null;
   const ord=dir==='up'?up:dir==='down'?[...up].reverse():[...up,...[...up].reverse().slice(1)];
@@ -874,6 +876,7 @@ function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);const roots=[.
  $('scNext').textContent='Weiter';scShow();evalHeld()}
 const SKST={};
 function scNote(m){const s=SK;if(area!=='scale'||!s||s.kind!=='play'||s.done)return;
+ if(!s.seq||!s.seq.length||s.step<0||s.step>=s.seq.length)return;
  const exp=s.tones[s.seq[s.step].ti].pc;
  /* Neu anfangen: der erste Ton der Skala in derselben Lage wie am Anfang setzt zurück, ohne als Fehler zu zählen */
  if(m%12!==exp&&s.step>0&&m%12===s.tones[s.seq[0].ti].pc&&!(s.hand==='B'&&s.pend&&s.pend.length)&&(s.hand==='B'?(s.m0s||[]).includes(m):(s.m0==null||m===s.m0))){s.step=0;s.pend=[];s.bad=-1;Object.keys(SKST).forEach(k=>{if(SKST[k]==='ok')delete SKST[k]});scNote(m);if(!$('scFb').textContent){$('scFb').textContent='↺ Neu begonnen';$('scFb').className='fb'}return}
@@ -1054,10 +1057,10 @@ function scShow(){const s=SK;if(!s)return;$('scHow').textContent=s.kind==='play'
   const B=s.hand==='B',all=$('scShowAll').checked,put=(pos,e,fg,dim)=>{if(m[pos]&&!(m[pos].dim&&!dim))return;m[pos]={root:e.ti===0,label:s.tones[e.ti].name,deg:e.ti===0?(pos>s.rootPc?'8':'1'):s.tones[e.ti].deg,f:f&&fg!=null?fg:null,dim}};
   /* „Tonleiter zeigen“: noch nicht gespielte Töne blass anzeigen */
   s.seq.forEach((e,i)=>{const pl=i<s.step||s.rev||s.done||(i===s.step&&s.pend&&s.pend.length);if(!pl&&!all)return;const d=!pl;if(B){put(e.s,e,e.fl,d);put(e.s2,e,e.f,d)}else put(e.s,e,e.f,d)});
-  {const ne=s.seq[Math.min(s.step,s.seq.length-1)],ref=ne?ne.s:s.rootPc,top=s.octs*12;Object.entries(SKST).forEach(([mm,st])=>{if(st!=='bad'||!H.has(+mm))return;
+  {const ne=s.seq[Math.min(s.step,s.seq.length-1)],ref=ne?ne.s:s.rootPc,top=s.octs*12,mark=pos=>{if(m[pos]&&!m[pos].dim)return;m[pos]={bad:true,f:null}};Object.entries(SKST).forEach(([mm,st])=>{if(st!=='bad')return;if(!PH.has(+mm)){delete SKST[mm];return}
    /* falscher Ton in der gespielten Lage (bezogen auf den ersten Ton der Skala), sonst nahe am erwarteten Ton */
-   if(s.anc!=null&&!B){const q=+mm-s.anc;if(q>=0&&q<top){m[q]={bad:true,f:null};return}}
-   const pc=((+mm%12)+12)%12;let best=null;for(let p=pc;p<top;p+=12)if(best===null||Math.abs(p-ref)<Math.abs(best-ref))best=p;if(best!==null)m[best]={bad:true,f:null}})}
+   if(s.anc!=null&&!B){const q=+mm-s.anc;if(q>=0&&q<top){mark(q);return}}
+   const pc=((+mm%12)+12)%12;let best=null;for(let p=pc;p<top;p+=12)if(best===null||Math.abs(p-ref)<Math.abs(best-ref))best=p;if(best!==null)mark(best)})}
   svg=kbPlay(m,s.octs,B?`LH@${s.rootPc}|RH@${s.rootPc+12*s.oct}`:s.hand==='L'?'LH':'RH');
   const cs=!s.done&&s.seq[s.step]?s.seq[s.step]:null,nx=f&&s.hasF&&cs?cs.f:null,nl=f&&s.hasF&&cs?cs.fl:null;
   $('scInfo').textContent=(f?(s.hasF?(B?`Fingersatz beide Hände${nx!=null?`, nächste Finger: rechts ${nx}, links ${nl}`:''}`:`Fingersatz ${s.hand==='L'?'links':'rechts'}${nx!=null?', nächster Finger: '+nx:''}`):''):'')+`${f&&s.hasF?' · ':''}Ton ${Math.min(s.step+1,s.seq.length)} von ${s.seq.length}`}
@@ -1279,7 +1282,7 @@ function srFinish(){const s=SR;s.done=true;rtSightDone(s);srRender();
 function sightNote(m){const s=SR;if(area!=='sight'||!s||s.done)return;if(SRR.on&&performance.now()>=SRR.end)return;
  const st=s.steps[s.i],need=st.notes.map(n=>n.m),f=$('srFb');
  if(need.includes(m)){st.got.add(m);st.bad=false;f.textContent='';f.className='fb';if(need.every(x=>st.got.has(x))){st.ok=true;s.i++;if(SRR.on)SRR.score++;if(s.i>=s.steps.length){srFinish();return}}}
- else{s.errs++;st.bad=true;rtNoteErr(st);f.textContent=`✗ Falsch: gespielt ${midiName(m)}${$('srReveal').checked?', gesucht '+st.notes.map(srLab).join(' + '):''}`;f.className='fb bad'}
+ else{s.errs++;st.bad=true;rtNoteErr(st);st.got.clear();f.textContent=`✗ Falsch: gespielt ${midiName(m)}${$('srReveal').checked?', gesucht '+st.notes.map(srLab).join(' + '):''}`;f.className='fb bad'}
  srRender()}
 function srRaceStart(){if(!SRS.hands){srNew();return}SRR.dur=Math.max(5,Math.min(600,+$('srRaceSecs').value||60));SRR.score=0;SRR.on=true;SRR.end=performance.now()+SRR.dur*1000;$('srRaceBtn').textContent='⏹ Abbrechen';srNew();clearInterval(SRR.timer);SRR.timer=setInterval(srTick,100);srTick()}
 function srTick(){const left=SRR.end-performance.now();if(left<=0){srRaceEnd(true);return}$('srTimer').textContent=`⏱ ${(left/1000).toFixed(1)} s · ✓ ${SRR.score}`}
