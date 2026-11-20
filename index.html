@@ -74,8 +74,12 @@ h1.logo{margin:4px 0 12px;line-height:1}
 .ch .r{font-size:clamp(.95rem,3.8vw,1.3rem);font-weight:700;white-space:nowrap}
 .jzw{white-space:nowrap}
 .lnOct{display:flex;gap:6px;margin:4px 0 2px}
-.scAll{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--mut);padding:6px 10px;border:1px solid var(--bd);border-radius:10px;cursor:pointer;white-space:nowrap}
-.scAll input{margin:0}
+.scAll{display:inline-flex;align-items:stretch;cursor:pointer;white-space:nowrap}
+.scAll input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.scAll>span{display:flex;align-items:center;justify-content:center;flex:1;padding:6px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--chip);color:var(--mut);font-size:.9rem;user-select:none}
+.scAll:hover>span{color:var(--fg)}
+.scAll input:checked+span{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+.scAll input:focus-visible+span{outline:2px solid var(--ac);outline-offset:2px}
 .rtOpenBtn{color:var(--ac)!important;border:1px solid var(--ac)!important;opacity:1!important;font-weight:600}
 #rtBar,#rtEdit{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;font-size:.9rem}
 #rtEdit{border-color:var(--ac)}
@@ -168,7 +172,9 @@ h2[data-all]:hover,h2.akh:hover,h2[data-ivall]:hover{text-decoration:underline d
 .msel select:focus{outline:2px solid var(--ac);outline-offset:2px}
 .msel::after{content:"";position:absolute;right:20px;top:50%;margin-top:-3px;border:7px solid transparent;border-top-color:var(--ac);pointer-events:none}
 .msub{display:flex;gap:8px;margin:-4px 0 12px;flex-wrap:wrap}
-.msub .msel{flex:1 1 120px;margin:0}
+.msub .msel{flex:1 1 150px;margin:0}
+.msub .scAll{flex:1 1 150px}
+.msub .scAll>span{padding:10px 14px;font-size:.95rem}
 .msel.sm select{padding:10px 34px 10px 14px;font-size:.98rem}
 .msel.sm::after{right:14px}
 .msel select option{background:var(--card);color:var(--fg);font-weight:600}
@@ -368,6 +374,7 @@ tr.hl td{background:var(--chip);font-weight:700}
 <div class="msel sm"><select id="scDir"><option value="both">auf und ab</option><option value="up">aufwärts</option><option value="down">abwärts</option></select></div>
 <div class="msel sm"><select id="scOct"><option value="1">1 Oktave</option><option value="2">2 Oktaven</option></select></div>
 <div class="msel sm"><select id="scHand"><option value="R">rechte Hand</option><option value="L">linke Hand</option><option value="B">Beide Hände</option></select></div>
+<div class="msel sm" id="scRepWrap"><select id="scRep" title="Wie oft die Skala am Stück gespielt werden soll"><option value="1">1 Durchgang</option><option value="2">2 Durchgänge</option><option value="3">3 Durchgänge</option><option value="4">4 Durchgänge</option><option value="5">5 Durchgänge</option><option value="6">6 Durchgänge</option><option value="7">7 Durchgänge</option><option value="8">8 Durchgänge</option><option value="9">9 Durchgänge</option><option value="10">10 Durchgänge</option></select></div>
 <div class="msel sm" id="scOrdWrap" style="display:none"><select id="scOrd"></select></div>
 <label class="scAll" id="scAllLbl"><input type="checkbox" id="scShowAll"> <span>Tonleiter zeigen</span></label>
 </div>
@@ -609,11 +616,16 @@ const PH=new Set();let PED=false;
 /* Modus „loslassen“ mit Pedal: Akkord gelöst, keine Taste mehr gedrückt, nur noch das Pedal → nach 2 s ohne neuen Ton weiter */
 var pedT=null;
 function pedArm(){if(pedT){clearTimeout(pedT);pedT=null}if(nextMode()!=='rel'||!PED||PH.size||!H.size||!solved||!(pendingStep||pendingNext)||area==='scale'||area==='sight')return;pedT=setTimeout(()=>{pedT=null;if(nextMode()==='rel'&&PED&&!PH.size&&solved&&(pendingStep||pendingNext))holdFire()},1500)}
-function onMidi(e){const[s,nt,v]=e.data,c=s&0xf0;if(c===0xB0&&nt===64){const dn=v>=64;pianoSus(dn);if(dn!==PED){PED=dn;if(!dn)[...H].forEach(m=>{if(!PH.has(m)){H.delete(m);IGN.delete(m)}});evalHeld();pedArm()}return}if(c===0x90&&v>0){rtNoteOn(nt);chainAdv(nt);PH.add(nt);H.add(nt);IGN.delete(nt);pianoOn(nt,v)}else if(c===0x80||c===0x90){PH.delete(nt);if(!PED){H.delete(nt);IGN.delete(nt)}pianoOff(nt)}else return;if(c===0x90&&v>0){if(area==='scale')scaleNote(nt);else if(area==='sight')sightNote(nt)}else if(area==='scale'&&SKST[nt]){delete SKST[nt];if(SK&&SK.kind==='play')scShow()}evalHeld();pedArm()}
+const MDUP={};var SCIGN=new Set();
+function onMidi(e){const[s,nt,v]=e.data,c=s&0xf0;
+ /* Doppelt gelieferte MIDI-Meldungen verwerfen - sonst zaehlt jeder Ton zweimal */
+ if(c===0x90||c===0x80){const dk=(c===0x90&&v>0?'n':'f')+nt,dt=performance.now();if(MDUP[dk]!=null&&dt-MDUP[dk]<30)return;MDUP[dk]=dt}
+ if(c===0xB0&&nt===64){const dn=v>=64;pianoSus(dn);if(dn!==PED){PED=dn;if(!dn)[...H].forEach(m=>{if(!PH.has(m)){H.delete(m);IGN.delete(m)}});evalHeld();pedArm()}return}if(c===0x90&&v>0){rtNoteOn(nt);chainAdv(nt);PH.add(nt);H.add(nt);IGN.delete(nt);pianoOn(nt,v)}else if(c===0x80||c===0x90){PH.delete(nt);SCIGN.delete(nt);SRIGN.delete(nt);if(!PED){H.delete(nt);IGN.delete(nt)}pianoOff(nt)}else return;if(c===0x90&&v>0){if(area==='scale')scaleNote(nt);else if(area==='sight')sightNote(nt)}else if(area==='scale'&&SKST[nt]){delete SKST[nt];if(SK&&SK.kind==='play')scShow()}evalHeld();pedArm()}
 function midiUi(ins,msg){const t=$('midiTop'),ok=!!(ins&&ins.length);document.body.classList.toggle('nomidi',!ok);if(!ok)document.querySelectorAll('.midihint .mh-t').forEach(e=>e.textContent=msg||'Verbinde dein MIDI-Keyboard über das Symbol oben rechts.');if(ins&&ins.length){t.classList.add('on');$('midiTopTxt').textContent='MIDI ✓';t.title='MIDI verbunden: '+ins.map(i=>i.name).join(', ')}else{t.classList.remove('on');$('midiTopTxt').textContent='MIDI verbinden';t.title=msg||'MIDI verbinden'}}
+let MACCP=null;
 async function midiConnect(){
  if(!navigator.requestMIDIAccess){midiUi(null,'Dieser Browser unterstützt kein Web MIDI. Nutze Chrome oder Edge am Computer.');return}
- try{const a=await navigator.requestMIDIAccess();const hook=()=>{const ins=[...a.inputs.values()];ins.forEach(i=>i.onmidimessage=onMidi);midiUi(ins,ins.length?'MIDI verbunden: '+ins.map(i=>i.name).join(', '):'Kein MIDI-Gerät gefunden. Keyboard anschließen und nochmal tippen.')};hook();a.onstatechange=hook}
+ try{const a=await(MACCP||(MACCP=navigator.requestMIDIAccess()));const hook=()=>{const ins=[...a.inputs.values()];ins.forEach(i=>i.onmidimessage=onMidi);midiUi(ins,ins.length?'MIDI verbunden: '+ins.map(i=>i.name).join(', '):'Kein MIDI-Gerät gefunden. Keyboard anschließen und nochmal tippen.')};hook();a.onstatechange=hook}
  catch(e){midiUi(null,'MIDI-Zugriff nicht erlaubt oder in dieser Umgebung nicht verfügbar.')}}
 $('midiTop').onclick=midiConnect;
 document.addEventListener('click',e=>{if(e.target.closest('.midihint')&&navigator.requestMIDIAccess)midiConnect()});
@@ -860,7 +872,7 @@ function sqInit(){const step=Math.abs(SQORD[$('scOrd').value][1]),rs=ROOTS.map((
 function sqAdv(st){const step=SQORD[$('scOrd').value][1];let g=0;do{st.pc=((st.pc+step)%12+12)%12;st.k++;if(st.k>=st.L){st.k=0;st.ti++}g++}while(!scSel.roots.has(ROOTS[st.pc])&&g<13)}
 const sqPick=(st,types)=>({root:ROOTS[st.pc],ty:types[st.ti%types.length]});
 function scPick(avoid){const roots=[...scSel.roots],types=SCALES.filter(s=>scSel.types.has(s.n));if(!roots.length||!types.length)return null;let root,ty,t=0;do{root=roots[Math.floor(Math.random()*roots.length)];ty=types[Math.floor(Math.random()*types.length)];t++}while(roots.length*types.length>1&&ty.n+root===avoid&&t<40);return{root,ty}}
-function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);[...H].forEach(x=>{if(!PH.has(x))H.delete(x)});const roots=[...scSel.roots],types=SCALES.filter(s=>scSel.types.has(s.n));
+function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);[...H].forEach(x=>{if(!PH.has(x))H.delete(x)});SCIGN.clear();PH.forEach(x=>SCIGN.add(x));const roots=[...scSel.roots],types=SCALES.filter(s=>scSel.types.has(s.n));
  if(!roots.length||!types.length){$('scName').textContent='Wähl Tonarten und Skalen';$('scPair').innerHTML='';$('scHow').textContent='';return}
  const mode=$('scTask').value,kind=mode==='name'?'name':'play';let pk;
  if(mode==='seq'){if(!SQ||SQ.sig!==sqSig())SQ=sqInit();else if(SQ.started&&!keep)sqAdv(SQ);SQ.started=true;pk=sqPick(SQ,types);const nx=Object.assign({},SQ);sqAdv(nx);SKN=sqPick(nx,types);scLast=pk.ty.n+pk.root}
@@ -869,7 +881,12 @@ function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);[...H].forEach
  SK={kind,root,ty,tones,n,step:0,errs:0,done:false,rev:false,bad:-1,tried:false,pend:[],anc:null,m0:null,m0s:[],rootPc:parse(root).semi,ord:mode==='seq'?$('scOrd').value:null,t0:Date.now()};
  if(kind==='play'){const oct=+$('scOct').value,dir=$('scDir').value,hand=$('scHand').value,up=[];for(let i=0;i<=n*oct;i++)up.push(i);
   const B=hand==='B',fR=$('scFing').checked?fingering(root,ty,B?'R':hand,up.length):null,fL=B&&$('scFing').checked?fingering(root,ty,'L',up.length):null;
-  const ord=dir==='up'?up:dir==='down'?[...up].reverse():[...up,...[...up].reverse().slice(1)];
+  const ord1=dir==='up'?up:dir==='down'?[...up].reverse():[...up,...[...up].reverse().slice(1)],
+   rep=Math.max(1,Math.min(10,+$('scRep').value||1)),ord=[],pass=[];
+  /* Mehrere Durchgänge: beim Wenden den doppelten Grundton auslassen */
+  const carry=ord1.length>1&&ord1[0]===ord1[ord1.length-1];
+  for(let r=0;r<rep;r++){(r&&carry?ord1.slice(1):ord1).forEach(p=>{ord.push(p);pass.push(r+1)})}
+  SK.rep=rep;SK.pass=pass;SK.carry=carry;
   SK.seq=ord.map(p=>{const s0=SK.rootPc+Math.floor(p/n)*12+(((tones[p%n].pc-SK.rootPc)%12)+12)%12;return{ti:p%n,f:fR?fR[p]:null,fl:fL?fL[p]:null,s:s0,s2:s0+12*oct}});SK.hasF=!!fR&&(!B||!!fL);SK.hand=hand;SK.oct=oct;SK.octs=B?Math.ceil((SK.rootPc+24*oct+1)/12):oct+1}
  else{const others=shuf(types.filter(s=>s.n!==ty.n)),fill=shuf(SCALES.filter(s=>s.n!==ty.n&&!others.includes(s)));
   SK.opts=shuf([ty,...others.concat(fill).slice(0,3)]).map(s=>s.n)}
@@ -877,9 +894,11 @@ function scNew(keep){Object.keys(SKST).forEach(k=>delete SKST[k]);[...H].forEach
 const SKST={};
 function scNote(m){const s=SK;if(area!=='scale'||!s||s.kind!=='play'||s.done)return;
  if(!s.seq||!s.seq.length||s.step<0||s.step>=s.seq.length)return;
+ /* Taste wird noch von der vorigen Aufgabe gehalten - erst nach dem Loslassen wieder werten */
+ if(SCIGN.has(m))return;
  const exp=s.tones[s.seq[s.step].ti].pc;
  /* Neu anfangen: der erste Ton der Skala in derselben Lage wie am Anfang setzt zurück, ohne als Fehler zu zählen */
- if(m%12!==exp&&s.step>0&&m%12===s.tones[s.seq[0].ti].pc&&!(s.hand==='B'&&s.pend&&s.pend.length)&&(s.hand==='B'?(s.m0s||[]).includes(m):(s.m0==null||m===s.m0))){s.step=0;s.pend=[];s.bad=-1;Object.keys(SKST).forEach(k=>{if(SKST[k]==='ok')delete SKST[k]});scNote(m);if(!$('scFb').textContent){$('scFb').textContent='↺ Neu begonnen';$('scFb').className='fb'}return}
+ if(m%12!==exp&&s.step>0&&m%12===s.tones[s.seq[0].ti].pc&&!(s.hand==='B'&&s.pend&&s.pend.length)&&(s.hand==='B'?(s.m0s||[]).includes(m):(s.m0==null||m===s.m0))){s.step=s.pass?s.pass.indexOf(s.pass[Math.min(s.step,s.seq.length-1)]):0;s.pend=[];s.bad=-1;Object.keys(SKST).forEach(k=>{if(SKST[k]==='ok')delete SKST[k]});scNote(m);if(!$('scFb').textContent){$('scFb').textContent='↺ Neu begonnen';$('scFb').className='fb'}return}
  if(m%12===exp){if(s.step===0&&s.hand!=='B')s.anc=m-s.seq[0].s;
   /* Startton(e) merken: Neubeginn nur mit dem Grundton in derselben Lage wie am Anfang */
   if(s.step===0){if(s.hand==='B'){if(!s.pend||!s.pend.length)s.m0s=[];s.m0s.push(m)}else s.m0=m}if(s.hand==='B'){s.pend=s.pend||[];if(s.pend.some(x=>Math.abs(x-m)<12))return;SKST[m]='ok';s.pend.push(m);if(s.pend.length<2){$('scFb').textContent='Jetzt die zweite Hand: derselbe Ton in einer anderen Oktave';$('scFb').className='fb';scShow();return}s.pend=[]}
@@ -954,7 +973,7 @@ function setArea(a){if(race.on)endRace(false);if(SRR.on)srRaceEnd(false);area=a;
 $('aChord').onclick=()=>setArea('chord');$('aScale').onclick=()=>setArea('scale');
 $('scNext').onclick=()=>scNew();$('scReveal').onclick=()=>{if(SK){SK.rev=true;scShow()}};
 $('scReset').onclick=()=>{okCount=0;cntTxt()};
-['scFing','scHand','scOct','scDir'].forEach(id=>$(id).onchange=()=>{if(SK&&!LEARN.scale)scNew(true)});
+['scFing','scHand','scOct','scDir','scRep'].forEach(id=>$(id).onchange=()=>{if(SK&&!LEARN.scale)scNew(true)});
 $('scOrd').onchange=()=>scNew();
 chips('scRoots',ROOTS,scSel.roots);
 $('scTypes').innerHTML=SCG.map(([g],i)=>`<h2 data-all="sct${i}" title="Alle oder keine auswählen">${g}</h2><div class="chips" id="scT${i}"></div>`).join('');
@@ -1056,14 +1075,18 @@ function scShow(){const s=SK;if(!s)return;$('scHow').textContent=s.kind==='play'
  if(s.kind==='play'){$('scName').textContent='';
   const B=s.hand==='B',all=$('scShowAll').checked,put=(pos,e,fg,dim)=>{if(m[pos]&&!(m[pos].dim&&!dim))return;m[pos]={root:e.ti===0,label:s.tones[e.ti].name,deg:e.ti===0?(pos>s.rootPc?'8':'1'):s.tones[e.ti].deg,f:f&&fg!=null?fg:null,dim}};
   /* „Tonleiter zeigen“: noch nicht gespielte Töne blass anzeigen */
-  s.seq.forEach((e,i)=>{const pl=i<s.step||s.rev||s.done||(i===s.step&&s.pend&&s.pend.length);if(!pl&&!all)return;const d=!pl;if(B){put(e.s,e,e.fl,d);put(e.s2,e,e.f,d)}else put(e.s,e,e.f,d)});
+  /* Bei mehreren Durchgängen zeigt die Klaviatur nur den laufenden Durchgang */
+  {const si=Math.min(s.step,s.seq.length-1),cp=s.pass?s.pass[si]:1;
+  /* geteilter Grundton am Wendepunkt gehört optisch auch zum neuen Durchgang */
+  s.seq.forEach((e,i)=>{if(s.pass&&s.pass[i]!==cp&&!(s.carry&&cp>1&&i===s.pass.indexOf(cp)-1))return;const pl=i<s.step||s.rev||s.done||(i===s.step&&s.pend&&s.pend.length);if(!pl&&!all)return;const d=!pl;if(B){put(e.s,e,e.fl,d);put(e.s2,e,e.f,d)}else put(e.s,e,e.f,d)})}
   {const ne=s.seq[Math.min(s.step,s.seq.length-1)],ref=ne?ne.s:s.rootPc,top=s.octs*12,mark=pos=>{if(m[pos]&&!m[pos].dim)return;m[pos]={bad:true,f:null}};Object.entries(SKST).forEach(([mm,st])=>{if(st!=='bad')return;if(!PH.has(+mm)){delete SKST[mm];return}
    /* falscher Ton in der gespielten Lage (bezogen auf den ersten Ton der Skala), sonst nahe am erwarteten Ton */
    if(s.anc!=null&&!B){const q=+mm-s.anc;if(q>=0&&q<top){mark(q);return}}
    const pc=((+mm%12)+12)%12;let best=null;for(let p=pc;p<top;p+=12)if(best===null||Math.abs(p-ref)<Math.abs(best-ref))best=p;if(best!==null)mark(best)})}
   svg=kbPlay(m,s.octs,B?`LH@${s.rootPc}|RH@${s.rootPc+12*s.oct}`:s.hand==='L'?'LH':'RH');
   const cs=!s.done&&s.seq[s.step]?s.seq[s.step]:null,nx=f&&s.hasF&&cs?cs.f:null,nl=f&&s.hasF&&cs?cs.fl:null;
-  $('scInfo').textContent=(f?(s.hasF?(B?`Fingersatz beide Hände${nx!=null?`, nächste Finger: rechts ${nx}, links ${nl}`:''}`:`Fingersatz ${s.hand==='L'?'links':'rechts'}${nx!=null?', nächster Finger: '+nx:''}`):''):'')+`${f&&s.hasF?' · ':''}Ton ${Math.min(s.step+1,s.seq.length)} von ${s.seq.length}`}
+  $('scInfo').textContent=(f?(s.hasF?(B?`Fingersatz beide Hände${nx!=null?`, nächste Finger: rechts ${nx}, links ${nl}`:''}`:`Fingersatz ${s.hand==='L'?'links':'rechts'}${nx!=null?', nächster Finger: '+nx:''}`):''):'')+(()=>{const si=Math.min(s.step,s.seq.length-1),pa=s.pass?s.pass[si]:1,p0=s.pass?s.pass.indexOf(pa):0,p1=s.pass?s.pass.lastIndexOf(pa):s.seq.length-1;
+   return`${f&&s.hasF?' · ':''}Ton ${si-p0+1} von ${p1-p0+1}`+(s.rep>1?` · Durchgang ${pa} von ${s.rep}`:'')})()}
  else{$('scName').textContent='';
   [...s.tones,s.tones[0]].forEach((t,i)=>{const o=i===s.tones.length?12:(((t.pc-s.rootPc)%12)+12)%12;m[s.rootPc+o]={root:i===0||i===s.tones.length,label:t.name,deg:i===0?'1':i===s.tones.length?'8':t.deg,f:null}});
   svg=kbPlay(m,2,'');$('scInfo').textContent='Die Töne beginnen auf dem Grundton '+s.root}
@@ -1243,7 +1266,7 @@ function srNew(){const f=$('srFb'),fail=msg=>{SR=null;$('srStaff').innerHTML='';
   ok=['music','notes'].concat(SRS.cq.size?['chords']:[],SRS.iv.size&&SRS.ia.size?['intervals']:[]),types=SRS.mode==='mixed'?ok:[SRS.mode];
  for(let b=0;b<bars;b++){const t=rnd(types);let bar=srBar(t,ctx,clefs);if(!bar&&SRS.mode==='mixed')bar=srBar(rnd(['music','notes']),ctx,clefs);
   if(!bar)return fail(t==='chords'?'Der Bereich ist zu klein für die gewählten Akkorde':'Der Bereich ist zu klein für die gewählten Intervalle');steps.push(...bar)}
- SR={steps:steps.map(s=>({...s,got:new Set(),ok:false,bad:false})),i:0,errs:0,done:false,rev:false,t0:Date.now()};$('srNext').textContent='Weiter';f.textContent='';f.className='fb';srRender()}
+ SR={steps:steps.map(s=>({...s,got:new Set(),ok:false,bad:false})),i:0,errs:0,done:false,rev:false,t0:Date.now()};srArm();$('srNext').textContent='Weiter';f.textContent='';f.className='fb';srRender()}
 function srRender(){const s=SR;if(!s){$('srStaff').innerHTML='';return}
  const T=SRS.hands!=='B',B=SRS.hands!=='T',ks=KS[SRS.key],cnt=Math.abs(ks),N=s.steps.length,y=i=>95-(i-30)*5,
   g=(k,x,yy,f)=>`<path transform="translate(${x},${yy}) scale(.04,-.04)" d="${GL[k]}" fill="${f}"/>`,
@@ -1279,10 +1302,15 @@ function srFinish(){const s=SR;s.done=true;rtSightDone(s);srRender();
  const f=$('srFb');if(!s.errs){okCount++;cntTxt();f.textContent='✓ Geschafft, fehlerfrei!';f.className='fb ok'}else{f.textContent=`Geschafft, aber mit ${s.errs} ${s.errs>1?'Fehlern':'Fehler'}`;f.className='fb bad'}
  /* sofort die nächste Zeile, das Ergebnis der letzten bleibt als Meldung stehen */
  if($('srAuto').checked){const mg=f.textContent,cl=f.className;srNew();f.textContent=mg;f.className=cl}}
+var SRIGN=new Set();
+/* Ein Ton zählt nur, wenn die Taste neu gedrückt wird: beim Weiterschalten und nach einem Fehler
+   werden alle gerade gehaltenen Tasten gesperrt, bis man sie loslässt */
+function srArm(){SRIGN.clear();PH.forEach(x=>SRIGN.add(x))}
 function sightNote(m){const s=SR;if(area!=='sight'||!s||s.done)return;if(SRR.on&&performance.now()>=SRR.end)return;
+ if(SRIGN.has(m))return;
  const st=s.steps[s.i],need=st.notes.map(n=>n.m),f=$('srFb');
- if(need.includes(m)){st.got.add(m);st.bad=false;f.textContent='';f.className='fb';if(need.every(x=>st.got.has(x))){st.ok=true;s.i++;if(SRR.on)SRR.score++;if(s.i>=s.steps.length){srFinish();return}}}
- else{s.errs++;st.bad=true;rtNoteErr(st);st.got.clear();f.textContent=`✗ Falsch: gespielt ${midiName(m)}${$('srReveal').checked?', gesucht '+st.notes.map(srLab).join(' + '):''}`;f.className='fb bad'}
+ if(need.includes(m)){st.got.add(m);st.bad=false;f.textContent='';f.className='fb';if(need.every(x=>st.got.has(x))){st.ok=true;s.i++;srArm();if(SRR.on)SRR.score++;if(s.i>=s.steps.length){srFinish();return}}}
+ else{s.errs++;st.bad=true;rtNoteErr(st);st.got.clear();srArm();f.textContent=`✗ Falsch: gespielt ${midiName(m)}${$('srReveal').checked?', gesucht '+st.notes.map(srLab).join(' + '):''}`;f.className='fb bad'}
  srRender()}
 function srRaceStart(){if(!SRS.hands){srNew();return}SRR.dur=Math.max(5,Math.min(600,+$('srRaceSecs').value||60));SRR.score=0;SRR.on=true;SRR.end=performance.now()+SRR.dur*1000;$('srRaceBtn').textContent='⏹ Abbrechen';srNew();clearInterval(SRR.timer);SRR.timer=setInterval(srTick,100);srTick()}
 function srTick(){const left=SRR.end-performance.now();if(left<=0){srRaceEnd(true);return}$('srTimer').textContent=`⏱ ${(left/1000).toFixed(1)} s · ✓ ${SRR.score}`}
@@ -1361,7 +1389,7 @@ volUi();
 document.addEventListener('pointerdown',()=>{try{const c=ac();if(c.state==='suspended')c.resume()}catch(e){}},{once:true});
 /* Änderungen wirken sofort auf die aktuelle Aufgabe */
 ['ivSel','ivTyp','ivDir','ivLen','ivMin','ivRnd','progSel','wdPat','wdMove'].forEach(id=>$(id).addEventListener('change',()=>{if(area==='chord'&&cur)refreshNext()}));
-['scDir','scOct','scHand','scFing'].forEach(id=>$(id).addEventListener('change',()=>{if(area==='scale'&&SK)scNew(true)}));
+['scDir','scOct','scHand','scFing','scRep'].forEach(id=>$(id).addEventListener('change',()=>{if(area==='scale'&&SK)scNew(true)}));
 /* Alle oder keine auswählen: Klick auf die Überschrift einer Auswahl */
 function selAll(k){
  if(k==='akp'){const ks=[0,1,2,3],all=ks.every(x=>AK.pos.has(x));ks.forEach(x=>all?AK.pos.delete(x):AK.pos.add(x));akBuild();refreshNext();return}
@@ -1431,6 +1459,7 @@ Modus: Skala benennen¦Mode: Name the scale¦Modo: Nombrar la escala
 auf und ab¦up and down¦subir y bajar
 1 Oktave¦1 octave¦1 octava
 2 Oktaven¦2 octaves¦2 octavas
+1 Durchgang¦1 round¦1 ronda
 rechte Hand¦right hand¦mano derecha
 linke Hand¦left hand¦mano izquierda
 Weitere Einstellungen¦More settings¦Más ajustes
@@ -1856,9 +1885,10 @@ const RULES=[
  [/^(kleine )?(Sekunden|Terzen|Quarten|Quinten|Sexten|Septimen) (aufwärts|abwärts)$/,m=>{const n=NOUN[LANG][m[2]],d=DIRW[LANG][m[3]];return LANG==='en'?`${m[1]?'minor ':''}${n} ${d}`:`${n}${m[1]?' menores':''} ${d}`}],
  [/^(.*) · z\. B\. in: (.*)$/,m=>`${trs(m[1])} · ${Lg('e.g. in: ','p. ej. en: ')}${songs(m[2])}`],
  [/^z\. B\. in: (.*)$/,m=>`${Lg('e.g. in: ','p. ej. en: ')}${songs(m[1])}`],
- [/^Fingersatz beide Hände(?:, nächste Finger: rechts (\d+), links (\d+))? · Ton (\d+) von (\d+)$/,m=>Lg(`Fingering both hands${m[1]!=null?`, next fingers: right ${m[1]}, left ${m[2]}`:''} · note ${m[3]} of ${m[4]}`,`Digitación ambas manos${m[1]!=null?`, siguientes dedos: derecha ${m[1]}, izquierda ${m[2]}`:''} · nota ${m[3]} de ${m[4]}`)],
- [/^Ton (\d+) von (\d+)$/,m=>Lg(`Note ${m[1]} of ${m[2]}`,`Nota ${m[1]} de ${m[2]}`)],
- [/^Fingersatz (links|rechts)(?:, nächster Finger: (\d+))? · Ton (\d+) von (\d+)$/,m=>Lg(`Fingering ${m[1]==='links'?'left':'right'}${m[2]?', next finger: '+m[2]:''} · note ${m[3]} of ${m[4]}`,`Digitación mano ${m[1]==='links'?'izquierda':'derecha'}${m[2]?', siguiente dedo: '+m[2]:''} · nota ${m[3]} de ${m[4]}`)],
+ [/^Fingersatz beide Hände(?:, nächste Finger: rechts (\d+), links (\d+))? · Ton (\d+) von (\d+)(?: · Durchgang (\d+) von (\d+))?$/,m=>Lg(`Fingering both hands${m[1]!=null?`, next fingers: right ${m[1]}, left ${m[2]}`:''} · note ${m[3]} of ${m[4]}`+(m[5]?` · round ${m[5]} of ${m[6]}`:''),`Digitación ambas manos${m[1]!=null?`, siguientes dedos: derecha ${m[1]}, izquierda ${m[2]}`:''} · nota ${m[3]} de ${m[4]}`+(m[5]?` · ronda ${m[5]} de ${m[6]}`:''))],
+ [/^(\d+) Durchgänge$/,m=>Lg(`${m[1]} rounds`,`${m[1]} rondas`)],
+ [/^Ton (\d+) von (\d+)(?: · Durchgang (\d+) von (\d+))?$/,m=>Lg(`Note ${m[1]} of ${m[2]}`+(m[3]?` · round ${m[3]} of ${m[4]}`:''),`Nota ${m[1]} de ${m[2]}`+(m[3]?` · ronda ${m[3]} de ${m[4]}`:''))],
+ [/^Fingersatz (links|rechts)(?:, nächster Finger: (\d+))? · Ton (\d+) von (\d+)(?: · Durchgang (\d+) von (\d+))?$/,m=>Lg(`Fingering ${m[1]==='links'?'left':'right'}${m[2]?', next finger: '+m[2]:''} · note ${m[3]} of ${m[4]}`+(m[5]?` · round ${m[5]} of ${m[6]}`:''),`Digitación mano ${m[1]==='links'?'izquierda':'derecha'}${m[2]?', siguiente dedo: '+m[2]:''} · nota ${m[3]} de ${m[4]}`+(m[5]?` · ronda ${m[5]} de ${m[6]}`:''))],
  [/^Die Töne beginnen auf dem Grundton (.+)$/,m=>Lg(`The notes start on the root ${m[1]}`,`Las notas empiezan en la fundamental ${m[1]}`)],
  [/^(\d)\. Modus von (.+): dieselben Töne, aber ab dem (\d)\. Ton\.$/,m=>Lg(`${ORDN(+m[1])} mode of ${tkey(m[2])}: the same notes, but starting on the ${ORDN(+m[3])} note.`,`${ORDN(+m[1])} modo de ${tkey(m[2])}: las mismas notas, pero a partir de la ${m[3]}.ª nota.`)],
  [/^(Tonika \(T\)|Subdominante \(SD\)|Dominante \(D\))\. (.+)$/,m=>`${trs(m[1])}. ${trs(m[2])}`],
@@ -1912,7 +1942,7 @@ const RTT={akk:['chord','akk','Zufällige Akkorde'],stufen:['chord','stufen','St
 const rtEsc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rtLab=b=>b.type==='custom'?rtEsc(b.name||'Eigener Block'):RTT[b.type][2];
 const RT_PH={name:{de:'Name, z. B. Repertoire üben',en:'Name, e.g. repertoire',es:'Nombre, p. ej. repertorio'},note:{de:'Notiz (optional), z. B. Stücke oder Takte',en:'Note (optional), e.g. pieces or bars',es:'Nota (opcional), p. ej. piezas o compases'}};
-const RT_IDS=['progSel','wdPat','wdMove','ivSel','ivDir','ivTyp','ivLen','ivMin','ivRnd','diaOnly','vA','vAq','vB','vBq','scTask','scDir','scOct','scHand','scOrd','scFing','scAuto','scShowAll','srMode','srInv','srAcc'];
+const RT_IDS=['progSel','wdPat','wdMove','ivSel','ivDir','ivTyp','ivLen','ivMin','ivRnd','diaOnly','vA','vAq','vB','vBq','scTask','scDir','scOct','scHand','scRep','scOrd','scFing','scAuto','scShowAll','srMode','srInv','srAcc'];
 const RTK='pt-routines',RTH='pt-rt-hist',RTW='pt-weak';
 const rtLoad=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},rtStore=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let RTS=rtLoad(RTK,null);
@@ -1926,7 +1956,7 @@ function rtSetIds(ids){for(const id in ids){const e=$(id);if(!e)continue;if(e.ty
 function rtApply(sn){if(!sn)return;rtDeser(AK,sn.o.AK);rtDeser(sel,sn.o.sel);rtDeser(scSel,sn.o.scSel);rtDeser(SRS,sn.o.SRS);TRI=sn.TRI;DISP=sn.DISP;
  rtSetIds(sn.ids);chips('majKeys',MAJ,sel.maj);chips('minKeys',MIN,sel.min);chips('degs',RO,sel.deg);chips('scRoots',ROOTS,scSel.roots);SCG.forEach(([g,l],i)=>chips('scT'+i,l.map(x=>x[0]),scSel.types));
  try{dispBuild()}catch(e){}setLang(LANG);rtSetIds(sn.ids)}
-const RT_PART={akk:{o:['AK']},stufen:{o:['sel'],tri:1},verlauf:{o:['sel'],tri:1,disp:1,ids:['progSel','diaOnly']},inter:{o:['sel'],tri:1,disp:1,ids:['ivSel','ivDir','ivTyp','ivLen','ivMin','ivRnd']},wander:{tri:1,disp:1,ids:['wdPat','wdMove']},vamp:{ids:['vA','vAq','vB','vBq']},scale:{o:['scSel'],ids:['scTask','scDir','scOct','scHand','scOrd','scFing','scAuto','scShowAll']},sight:{o:['SRS'],ids:['srMode','srInv','srAcc']}};
+const RT_PART={akk:{o:['AK']},stufen:{o:['sel'],tri:1},verlauf:{o:['sel'],tri:1,disp:1,ids:['progSel','diaOnly']},inter:{o:['sel'],tri:1,disp:1,ids:['ivSel','ivDir','ivTyp','ivLen','ivMin','ivRnd']},wander:{tri:1,disp:1,ids:['wdPat','wdMove']},vamp:{ids:['vA','vAq','vB','vBq']},scale:{o:['scSel'],ids:['scTask','scDir','scOct','scHand','scRep','scOrd','scFing','scAuto','scShowAll']},sight:{o:['SRS'],ids:['srMode','srInv','srAcc']}};
 const RT_OBJ={AK,sel,scSel,SRS};
 function rtApplyPart(sn,type){const P=RT_PART[type],ids={};if(!sn||!P)return ids;(P.o||[]).forEach(k=>{if(sn.o[k])rtDeser(RT_OBJ[k],sn.o[k])});if(P.tri)TRI=sn.TRI;if(P.disp)DISP=sn.DISP;(P.ids||[]).forEach(id=>{if(id in sn.ids)ids[id]=sn.ids[id]});rtSetIds(ids);return ids}
 function rtRebuild(ids){chips('majKeys',MAJ,sel.maj);chips('minKeys',MIN,sel.min);chips('degs',RO,sel.deg);chips('scRoots',ROOTS,scSel.roots);SCG.forEach(([g,l],i)=>chips('scT'+i,l.map(x=>x[0]),scSel.types));try{dispBuild()}catch(e){}setLang(LANG);rtSetIds(ids||{})}
@@ -1982,12 +2012,20 @@ function rtFinish(){if(!RTR)return;const R=RTR.R;clearInterval(RTR.iv);clearInte
  const ids={};R.blocks.forEach(b=>{if(b.snap)Object.assign(ids,rtApplyPart(b.snap,b.type))});rtRebuild(ids);
  try{scNew()}catch(e){}try{srNew()}catch(e){}let li=-1;for(let k=Math.min(RTR.i,R.blocks.length-1);k>=0;k--)if(R.blocks[k].type!=='custom'){li=k;break}if(li>=0)rtGo(R.blocks[li].type);else{setArea(area);applyView()}
  const tot=RTR.st.reduce((a,b)=>({n:a.n+b.n,ok:a.ok+b.ok}),{n:0,ok:0}),H=rtLoad(RTH,[]);H.unshift({d:Date.now(),name:R.name,ms:RTR.el,n:tot.n,ok:tot.ok});rtStore(RTH,H.slice(0,30));rtSummary(RTR);RTR=null}
-function rtBarRender(){const b=$('rtBar');if(!RTR||!RTR.on){b.hidden=true;return}const R=RTR.R,blk=R.blocks[RTR.i],tot=R.blocks.reduce((a,x)=>a+x.min,0)*60000;
+function rtBarRender(){const b=$('rtBar');if(!RTR||!RTR.on){b.hidden=true;b.dataset.blk='';return}const R=RTR.R,blk=R.blocks[RTR.i],tot=R.blocks.reduce((a,x)=>a+x.min,0)*60000;
  let done=0;R.blocks.forEach((x,i)=>{if(i<RTR.i)done+=x.min*60000});const restAll=Math.max(0,tot-done-(blk.min*60000-Math.max(0,RTR.left)));
- const st=RTR.paused?'<span class="rtSt">Pausiert</span>':RTR.idle?'<span class="rtSt">Pausiert – spiel einfach weiter</span>':RTR.ending?'<span class="rtSt">Letzte Aufgabe</span>':'';
- const seg=R.blocks.map((x,i)=>{const f=i<RTR.i?100:i>RTR.i?0:Math.min(100,Math.max(0,100-RTR.left/(x.min*600)));return`<div style="flex:${x.min}"><i style="width:${f}%"></i></div>`}).join('');
- b.innerHTML=`<span class="nm">${rtLab(blk)}</span><span class="tm">⏱ ${rtFmt(RTR.left)}</span><div class="rtSeg">${seg}</div><span class="tm"><span>Gesamt</span> ${rtFmt(restAll)}</span>${st}<button type="button" id="rtPause" title="Pause">${RTR.paused?'▶':'⏸'}</button><button type="button" id="rtSkip" title="Block überspringen">⏭</button><button type="button" id="rtStop" title="Beenden">✕</button>`;
- $('rtPause').onclick=()=>{RTR.paused=!RTR.paused;RTR.act=Date.now();rtBarRender()};$('rtSkip').onclick=()=>{RTR.left=0;rtNext()};$('rtStop').onclick=()=>rtFinish()}
+ /* Gerüst nur beim Blockwechsel neu aufbauen. Würde die Leiste wie früher viermal pro Sekunde
+    komplett neu erzeugt, verschwindet der Pause-Knopf zwischen Drücken und Loslassen – dann
+    entsteht gar kein Klick und der Druck geht verloren. */
+ const tok=RTR.i+'|'+R.blocks.length+'|'+rtLab(blk);
+ if(b.dataset.blk!==tok){b.dataset.blk=tok;
+  b.innerHTML=`<span class="nm">${rtLab(blk)}</span><span class="tm">⏱ <span class="rtT"></span></span><div class="rtSeg">${R.blocks.map(x=>`<div style="flex:${x.min}"><i style="width:0"></i></div>`).join('')}</div><span class="tm"><span>Gesamt</span> <span class="rtT"></span></span><span class="rtSt" hidden></span><button type="button" id="rtPause" title="Pause">⏸</button><button type="button" id="rtSkip" title="Block überspringen">⏭</button><button type="button" id="rtStop" title="Beenden">✕</button>`;
+  $('rtPause').onclick=()=>{RTR.paused=!RTR.paused;RTR.act=Date.now();rtBarRender()};$('rtSkip').onclick=()=>{RTR.left=0;rtNext()};$('rtStop').onclick=()=>rtFinish()}
+ const tt=b.querySelectorAll('.rtT');if(tt[0])tt[0].textContent=rtFmt(RTR.left);if(tt[1])tt[1].textContent=rtFmt(restAll);
+ const bars=b.querySelectorAll('.rtSeg i');R.blocks.forEach((x,i)=>{if(bars[i])bars[i].style.width=(i<RTR.i?100:i>RTR.i?0:Math.min(100,Math.max(0,100-RTR.left/(x.min*600))))+'%'});
+ const stx=RTR.paused?'Pausiert':RTR.idle?'Pausiert – spiel einfach weiter':RTR.ending?'Letzte Aufgabe':'',se=b.querySelector('.rtSt');
+ if(se&&se.dataset.k!==stx){se.dataset.k=stx;se.textContent=stx;se.hidden=!stx}
+ const pb=$('rtPause'),pi=RTR.paused?'▶':'⏸';if(pb&&pb.textContent!==pi)pb.textContent=pi}
 /* Fenster */
 function rtOv(html){let o=$('rtOv');if(!o){o=document.createElement('div');o.id='rtOv';document.body.appendChild(o)}o.innerHTML=html;o.hidden=false;return o}
 function rtClose(){const o=$('rtOv');if(o){o.hidden=true;o.innerHTML=''}}
