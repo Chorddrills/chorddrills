@@ -2168,6 +2168,16 @@ const jmL=a=>a[LANG==='en'?1:LANG==='es'?2:0]||a[0];
 const jmKN=k=>k?jmName(k.pc,k)+' '+(LANG==='de'?k.mode:(KEYW[LANG][k.mode]||k.mode)):'';
 /* Akkordstufe je Ton: Tabellenindex → angezeigte Stufe */
 const JMDG={0:'1',2:'3',4:'5',6:'7',1:'9',3:'11',5:'13'};
+/* Leitereigener Halbtonabstand je Stufe – die Abweichung davon ergibt ♭, ♯ oder ♭♭ */
+const JMNAT={0:0,2:4,4:7,6:11,1:14,3:17,5:21},JMSIMP={1:'2',3:'4',5:'6'};
+const JMCHR=['1','♭2','2','♭3','3','4','♭5','5','♭6','6','♭7','7'];
+function jmDgLab(iv,idx){const nat=JMNAT[idx];if(nat==null)return'';
+ const d=((iv-nat)%12+18)%12-6,a=d===0?'':d===-1?'♭':d===1?'♯':d===-2?'♭♭':d===2?'♯♯':'';
+ return a+(iv<12&&JMSIMP[idx]?JMSIMP[idx]:JMDG[idx])}
+/* Intervallname für zwei Töne, auch über die Oktave hinaus */
+function jmIvTxt(n){const o=Math.floor(n/12),r=n%12;
+ if(!r)return o===1?ivlName(12):o+' × '+ivlName(12);
+ return ivlName(r)+(o?' + '+(o===1?ivlName(12):o+' × '+ivlName(12)):'')}
 
 /* Begründungen in drei Sprachen. {a} {b} {c} werden durch Akkordnamen ersetzt. */
 const JMW={
@@ -2369,17 +2379,20 @@ function jamRender(){if(area!=='jam')return;
  /* Klaviatur mit Tonnamen und, wenn erkannt, der Akkordstufe je Ton */
  jamWin(held.concat(JM.pv||[]));
  const kb={},dg={};
- if(ch)ch.ivs.forEach(iv=>{dg[jmPc(ch.root+iv[0])]=JMDG[iv[1]]||''});
+ if(ch)ch.ivs.forEach(iv=>{dg[jmPc(ch.root+iv[0])]=jmDgLab(iv[0],iv[1])});
  held.forEach(n=>{const p=n-JM.lo;if(p<0||p>=12*JM.octs)return;
-  kb[p]={root:!!ch&&jmPc(n)===ch.root,label:jmNN(n,map),deg:ch?(dg[jmPc(n)]||''):''}});
+  kb[p]={root:ch?jmPc(n)===ch.root:n===held[0],label:jmNN(n,map),
+   deg:ch?(dg[jmPc(n)]||''):(held.length>1?JMCHR[jmPc(n-held[0])]:'')}});
  if(JM.pv)JM.pv.forEach(n=>{const p=n-JM.lo;if(p<0||p>=12*JM.octs||kb[p])return;
   kb[p]={dim:true,root:jmPc(n)===JM.pvR,label:jmNN(n,map),deg:''}});
  $('jmKb').innerHTML=kbPlay(kb,JM.octs,'');
  /* Akkordname und Einordnung */
  const nmE=$('jmName'),sub=$('jmSub'),show=ch||(held.length?null:JM.last);
  nmE.classList.toggle('past',!ch&&!!show);
- if(!show){nmE.textContent=held.length?held.map(n=>jmNN(n,map)).join(' · '):'–';
-  sub.textContent=held.length?(held.length<3?jmT('Spiel drei oder mehr Töne, dann erkenne ich den Akkord.','Play three or more notes and I will name the chord.','Toca tres notas o más y te digo el acorde.'):''):jmT('Spiel einfach los.','Just start playing.','Empieza a tocar.')}
+ if(!show){nmE.textContent=held.length?held.map(n=>jmNN(n,map)).join(held.length===2?' + ':' · '):'–';
+  sub.textContent=held.length>1?jmIvTxt(held[held.length-1]-held[0])
+   :held.length?jmT('Spiel mehr Töne, dann erkenne ich den Akkord.','Play more notes and I will name the chord.','Toca más notas y te digo el acorde.')
+   :jmT('Spiel einfach los.','Just start playing.','Empieza a tocar.')}
  else{const c2=show;nmE.textContent=jmFull(c2.root,c2.id)+(c2.slash&&c2.bass!=null?'/'+jmNN(c2.bass,map):'');
   const d=jmDeg(c2,key),bits=[];
   if(d)bits.push(d.rom+' '+jmT('in','in','en')+' '+jmKN(key)+' · '+d.fn);
