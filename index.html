@@ -242,11 +242,14 @@ button.sec{flex:1}
 .spIn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 12px}
 .spSlot{min-width:62px;padding:8px 12px;border:1px dashed var(--bd);border-radius:12px;font-size:1.5rem;font-weight:700;text-align:center;color:var(--mut)}
 .spSlot.has{border-style:solid;color:var(--fg)}
+.spSlot.sc{font-size:1rem;min-width:120px;padding:12px}
 .spSlot.ok{border-color:var(--ac);color:var(--ac)}
 .spSlot.enh{border-color:#c9a82d;color:#c9a82d}
 .spSlot.bad{border-color:#d9534f;color:#d9534f}
 .spKeys{justify-content:center;margin-bottom:6px}
 .spKeys .chip{min-width:44px;font-size:1.05rem}
+#spTypes .chip{min-width:0;font-size:.95rem}
+.spQt{display:block;font-size:.95rem;color:var(--mut);font-weight:400;margin-bottom:4px}
 .spBtns{justify-content:center;gap:8px}
 #spDel{min-width:58px}
 .spWhy{color:var(--mut);font-size:.85rem}
@@ -281,7 +284,7 @@ input[type=number]{width:64px;font:inherit;padding:4px 6px;border-radius:8px;bor
 .midihint{display:none;margin:0 0 10px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--ac);background:var(--chip);color:var(--fg);font-size:.88rem;font-weight:600;cursor:pointer;max-width:100%}
 .midihint::before{content:"♪ ";color:var(--ac)}
 body.nomidi .midihint{display:inline-block}
-.how{color:var(--mut);font-size:.85rem;margin-top:6px}
+.how{display:none}
 .coptw{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 14px;margin:-8px 0 6px}
 .copt{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--mut)}
 .copt .chips{gap:4px}
@@ -379,10 +382,10 @@ tr.hl td{background:var(--chip);font-weight:700}
 <main>
 <div class="top">
 <div id="chordCol">
-<div class="msel"><select id="modeSel"><option value="akk">Modus: Zufällige Akkorde</option><option value="stufen">Modus: Stufenakkorde</option><option value="verlauf">Modus: Progressions</option><option value="inter">Modus: Akkordketten</option><option value="wander">Modus: Tonart-Wanderung (endlos)</option><option value="vamp">Modus: Zwei Akkorde im Wechsel</option><option value="ivl">Modus: Intervalle</option><option value="spell">Modus: Akkordtöne</option></select></div>
+<div class="msel"><select id="modeSel"><option value="akk">Modus: Zufällige Akkorde</option><option value="stufen">Modus: Stufenakkorde</option><option value="verlauf">Modus: Progressions</option><option value="inter">Modus: Akkordketten</option><option value="wander">Modus: Tonart-Wanderung (endlos)</option><option value="vamp">Modus: Zwei Akkorde im Wechsel</option><option value="ivl">Modus: Intervalle</option><option value="spell">Quiz: Akkorde</option></select></div>
 <div class="row" id="progRow" style="display:none;align-items:center"><select id="progSel" style="flex:1;padding:10px;border-radius:10px"></select></div>
 <div class="row" id="wdRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap"><select id="wdPat" style="padding:8px"></select><select id="wdMove" style="padding:8px"></select></div>
-<div class="row" id="spRow" style="display:none"><div class="msel sm"><select id="spQ"><option value="one">Frage: einzelner Akkordton</option><option value="all">Frage: ganzen Akkord buchstabieren</option><option value="rev">Frage: rückwärts – wovon ist das die Stufe?</option></select></div></div>
+<div class="row" id="spRow" style="display:none"><div class="msel sm"><select id="spQ"><option value="one">Frage: einzelner Akkordton</option><option value="all">Frage: ganzen Akkord buchstabieren</option><option value="rev">Frage: rückwärts – wovon ist das die Stufe?</option><option value="chord">Frage: welcher Akkord ist das?</option><option value="mix">Gemischte Fragen</option><option value="advmix">Gemischte Fragen: Fortgeschritten</option></select></div></div>
 <div class="row" id="ivlRow" style="display:none;flex-direction:column;align-items:stretch;gap:8px"><div class="chips" id="ivlChips"></div><div class="ivlOpts"><select id="ivlDir"><option value="auf">aufwärts</option><option value="ab">abwärts</option><option value="zufall" selected>Richtung: zufällig</option></select><select id="ivlStart"><option value="fix">Startton vorgegeben</option><option value="free">Startton frei</option></select><select id="ivlPlay"><option value="zus">zusammen spielen</option><option value="nach">nacheinander spielen</option></select><label class="scAll" title="Der Zielton wird zum Startton der nächsten Aufgabe"><input type="checkbox" id="ivlChain"><span>Kette</span></label></div></div>
 <div class="row" id="ivRow" style="display:none;align-items:center"><select id="ivSel" style="padding:8px"><option value="Sekunde">Sekunde</option><option value="Terz" selected>Terz</option><option value="Quarte">Quarte</option><option value="Quinte">Quinte</option><option value="Sexte">Sexte</option><option value="Septime">Septime</option></select><select id="ivDir" style="padding:8px"><option value="auf">aufwärts</option><option value="ab">abwärts</option><option value="zufall">zufällig</option></select><select id="ivTyp" style="padding:8px"><option value="dia">diatonisch</option><option value="m7">alle m7</option><option value="maj7">alle maj7</option><option value="7">alle 7</option></select><label style="margin:0">Länge <input type="number" id="ivLen" value="7" min="2" max="24" style="width:56px"></label><label style="margin:0" title="Nur bei „alle …“: kleine statt große Sekunde/Terz/Sexte/Septime"><input type="checkbox" id="ivMin"> klein</label><label style="margin:0" title="Nur diatonisch: nicht auf der I starten"><input type="checkbox" id="ivRnd"> Start zufällig</label></div>
 <div class="card task">
@@ -403,8 +406,11 @@ tr.hl td{background:var(--chip);font-weight:700}
 <div class="fb" id="spFb"></div>
 <div class="chips spKeys" id="spLet"></div>
 <div class="chips spKeys" id="spAcc"></div>
+<div class="chips spKeys" id="spTypes" style="display:none"></div>
+<div class="chips spKeys" id="spDegR" style="display:none"></div>
+<div class="chips spKeys" id="spScR" style="display:none"></div>
 <div class="row spBtns"><button class="sec" id="spDel" title="Letzte Eingabe zurücknehmen">⌫</button><button class="sec" id="spSol">Lösung zeigen</button><button class="main" id="spOk">Prüfen</button></div>
-<div class="hint">Tastatur: Buchstabe tippen, dann <b>b</b> oder <b>#</b> für das Vorzeichen. Enter prüft.</div>
+<div class="hint" id="spKbHint">Tastatur: Buchstabe tippen, dann <b>b</b> oder <b>#</b> für das Vorzeichen. Enter prüft.</div>
 </div>
 <div class="row" id="rnRow">
   <button class="sec" id="reveal">Lösung zeigen</button>
@@ -416,7 +422,7 @@ tr.hl td{background:var(--chip);font-weight:700}
 </div>
 <div id="chLearn" style="display:none"><div class="card" id="lcBody" style="text-align:left"></div></div>
 <div id="scaleCol" style="display:none">
-<div class="msel" id="scTaskRow"><select id="scTask"><option value="play">Modus: Zufällige Skala</option><option value="seq">Modus: Skalen der Reihe nach</option><option value="name">Modus: Skala benennen</option></select></div>
+<div class="msel" id="scTaskRow"><select id="scTask"><option value="play">Modus: Zufällige Skala</option><option value="seq">Modus: Skalen der Reihe nach</option><option value="name">Quiz: Skalen</option></select></div>
 <div class="msub" id="scOptRow">
 <div class="msel sm"><select id="scDir"><option value="both">auf und ab</option><option value="up">aufwärts</option><option value="down">abwärts</option></select></div>
 <div class="msel sm"><select id="scOct"><option value="1">1 Oktave</option><option value="2">2 Oktaven</option></select></div>
@@ -443,7 +449,7 @@ tr.hl td{background:var(--chip);font-weight:700}
 <details open><summary>Weitere Einstellungen</summary>
 <label><input type="checkbox" id="scFing" checked> Fingersatz anzeigen</label>
 <label><input type="checkbox" id="scAuto" checked> Nach richtiger Antwort automatisch weiter</label>
-<div class="hint">Skala spielen: Töne einzeln der Reihe nach spielen (Oktavlage egal). Fingersätze gibt es für Ionisch, Äolisch, Harmonisch und Melodisch Moll, für die übrigen Skalen nicht. Der Zähler ist derselbe wie bei den Akkorden.</div>
+<div class="hint">Fingersätze gibt es für Ionisch, Äolisch, Harmonisch und Melodisch Moll, für die übrigen Skalen nicht. Der Zähler ist derselbe wie bei den Akkorden.</div>
 </details>
 </div>
 <div id="jamCol" style="display:none">
@@ -469,7 +475,6 @@ tr.hl td{background:var(--chip);font-weight:700}
   <div id="srTimer" style="font-size:1.3rem;font-weight:700;color:var(--ac);min-height:1.8rem;margin-top:4px"></div>
   <div id="srStaff"></div>
   <div class="fb" id="srFb"></div>
-  <div class="hint">Spiele die angezeigten Noten. Töne, die übereinander stehen (Akkorde, Intervalle, beide Hände), spielst du gleichzeitig in beliebiger Reihenfolge. Die Oktave zählt.</div>
 </div>
 <div class="row"><button class="sec" id="srRevealBtn">Lösung zeigen</button><button class="main" id="srNext">Start</button></div>
 <div class="row"><button class="sec" id="srRaceBtn">⏱ Zeitrennen</button><button class="sec" id="srHsBtn">🏆 Highscores</button></div>
@@ -631,7 +636,11 @@ function chKb(){const el=$('solKb');if(area!=='chord'||LEARN.chord||!cur){el.inn
  if(hm.length)KB.mid=hm.reduce((a,b)=>a+b,0)/hm.length;
  el.innerHTML=`<div style="overflow-x:auto">${kbPlay(m,KB.oct,'')}</div>`}
 /* Aufgaben */
-function ansTxt(c){if(c.spell)return c.q==='all'?`<b>${c.name}</b> = ${c.ts.map(spNm).join(' · ')}`:c.q==='rev'?`${spNm(c.note)} = ${c.dg} ${'von'} <b>${[...new Set(c.ans.map(a=>a.root))].join(' · ')}</b>`:`${c.dg} ${'von'} ${c.name} = <b>${spNm(c.ts[c.k])}</b>`;if(c.ivl)return `${ivlName(c.semi)} ${ivlDirOn()?(c.up?'↑':'↓'):''} = <b>${ivlNN(c.start,ivlSp(c))} → ${ivlNN(c.target,ivlSp(c))}</b>`;return c.akk?`${c.name} = <b>${tonesChord(c.key,c.def).map(t=>t.name).join(' – ')}</b>`:c.vamp?`Wechsel ${c.vc[0].name} ↔ ${c.vc[1].name}: ${c.step} Akkorde gespielt`:c.wander?`Tonart-Wanderung: ${c.step} Akkorde gespielt`:c.prog?`${kt(c)}, ${c.prog.n} = <b>${rowsHtml(nameItems(c))}</b>`:c.tok?`${c.key}-${c.mode}, ${pt(c.tok)} = <b>${chordTok(c.key,c.tok)}</b>`:`${c.key}-${c.mode}, Stufe ${RO[c.i]} = <b>${chordAt(c.key,c.mode,c.i)}</b>`}
+function ansTxt(c){if(c.spell){const v=jmT('von','of','de');if(c.adv)return advAns(c);
+  return c.q==='all'?`<b>${c.name}</b> = ${c.ts.map(spNm).join(' · ')}`
+   :c.q==='chord'?`${c.shuf.join(' · ')} = <b>${[...new Set(c.ans.map(a=>a.root+a.def[2]))].join(' · ')}</b>`
+   :c.q==='rev'?`${spNm(c.note)} = ${spDgOf(c)} ${v} <b>${[...new Set(c.ans.map(a=>a.root))].join(' · ')}</b>`
+   :`${spDgOf(c)} ${v} ${c.name} = <b>${spNm(c.ts[c.k])}</b>`}if(c.ivl)return `${ivlName(c.semi)} ${ivlDirOn()?(c.up?'↑':'↓'):''} = <b>${ivlNN(c.start,ivlSp(c))} → ${ivlNN(c.target,ivlSp(c))}</b>`;return c.akk?`${c.name} = <b>${tonesChord(c.key,c.def).map(t=>t.name).join(' – ')}</b>`:c.vamp?`Wechsel ${c.vc[0].name} ↔ ${c.vc[1].name}: ${c.step} Akkorde gespielt`:c.wander?`Tonart-Wanderung: ${c.step} Akkorde gespielt`:c.prog?`${kt(c)}, ${c.prog.n} = <b>${rowsHtml(nameItems(c))}</b>`:c.tok?`${c.key}-${c.mode}, ${pt(c.tok)} = <b>${chordTok(c.key,c.tok)}</b>`:`${c.key}-${c.mode}, Stufe ${RO[c.i]} = <b>${chordAt(c.key,c.mode,c.i)}</b>`}
 function say(){if(!$('speak').checked||!cur||!window.speechSynthesis)return;speechSynthesis.cancel();
  if(cur.spell)return;
  if(cur.ivl){const u2=new SpeechSynthesisUtterance(ivlName(cur.semi));u2.lang=SLANG[LANG];u2.rate=.95;speechSynthesis.speak(u2);return}
@@ -810,10 +819,10 @@ function refreshNext(){jazzSevenths();if(area==='scale'){if(SK)scNew();return}ne
 function emptyMsg(){if(gm==='ivl')return'Wähl mindestens ein Intervall';if(gm==='spell')return'Wähl mindestens eine Akkordart und einen Grundton';const nk=!sel.maj.size&&!sel.min.size;if(gm==='akk')return'Wähl mindestens eine Akkordart und einen Grundton';if(gm==='stufen')return nk?'Wähl mindestens eine Tonart':'Wähl mindestens eine Stufe';if(nk)return'Wähl mindestens eine Tonart';return $('diaOnly').checked?'Nichts Diatonisches gefunden: Haken oder Taktbereich ändern':'Wähl mindestens eine Tonart'}
 function showTask(){holdClear();rtShow();const c=cur,d=$('deg');if(c.spell){spShow();return}if(c.ivl){ivlShow();return}$('repBtn').classList.toggle('on',!!c.rep);$('repBtn').setAttribute('aria-pressed',String(!!c.rep));$('repBtn').style.display=c.prog&&!c.wander?'':'none';$('key').textContent=kt(c);$('key').style.display=c.prog?'':'none';
  if(c.vamp){d.style.fontSize='';d.innerHTML=vampHtml(c);$('song').textContent=`${c.vc[0].name} ↔ ${c.vc[1].name} · endlos`;$('chord').style.fontSize=''}
- else if(c.prog){d.style.fontSize='';d.innerHTML=c.wander?wanderHtml(c):tilesHtml(c);$('song').textContent=c.prog.line||(c.prog.ex?`${c.prog.n} · ${c.prog.s}`:`${c.prog.n} · z. B. in: ${c.prog.s}`);$('chord').style.fontSize=''}
- else{d.style.fontSize='';d.innerHTML=nextC?`<div class="pair"><div class="lab">Spiele diesen Akkord</div><div class="lab">Nächste</div><div class="kk big">${kkTxt(c)}</div><div class="kk sm">${kkTxt(nextC)}</div><div class="tile on"><span class="r">${tileTxt(c)}</span></div><div class="tile nx"><span class="r">${tileTxt(nextC)}</span></div></div>`:`<div class="pair" style="grid-template-columns:1fr"><div class="lab">Spiele diesen Akkord</div><div class="kk big">${kkTxt(c)}</div><div class="tile on"><span class="r">${tileTxt(c)}</span></div></div>`;$('song').textContent=c.akk?(c.inv!=null?`${POSL[c.inv]} · tiefster Ton: ${c.bassName}`:c.def[4]?'Terz, Septime und Extension genügen (Grundton und Quinte optional)':''):'';$('chord').style.fontSize=''}}
+ else if(c.prog){d.style.fontSize='';d.innerHTML=c.wander?wanderHtml(c):tilesHtml(c);$('song').textContent=c.prog.line||c.prog.n||'';$('chord').style.fontSize=''}
+ else{d.style.fontSize='';d.innerHTML=nextC?`<div class="pair"><div class="lab hid">·</div><div class="lab">Nächste</div><div class="kk big">${kkTxt(c)}</div><div class="kk sm">${kkTxt(nextC)}</div><div class="tile on"><span class="r">${tileTxt(c)}</span></div><div class="tile nx"><span class="r">${tileTxt(nextC)}</span></div></div>`:`<div class="pair" style="grid-template-columns:1fr"><div class="kk big">${kkTxt(c)}</div><div class="tile on"><span class="r">${tileTxt(c)}</span></div></div>`;$('song').textContent=c.akk?(c.inv!=null?`${POSL[c.inv]} · tiefster Ton: ${c.bassName}`:c.def[4]?'Terz, Septime und Extension genügen (Grundton und Quinte optional)':''):'';$('chord').style.fontSize=''}}
 function advanceStep(){const was=cur.step;pendingStep=false;cur.step++;cur.rev=false;solved=false;if(cur.vamp){$('prev').innerHTML='Vorheriger Akkord: '+cur.vc[was%2].name;say()}if(cur.wander){extendWander(cur);cur.key=cur.prog.ks[cur.step];cur.mode=cur.prog.md[cur.step];$('prev').innerHTML='Vorheriger Akkord: '+chordTok(cur.prog.ks[was],cur.prog.t[was]);say()}showTask();$('solWrap').style.display='none';evalHeld()}
-$('modeSel').onchange=()=>{gm=$('modeSel').value;jazzSevenths();$('ivRow').style.display=gm==='inter'?'flex':'none';$('ivlRow').style.display=gm==='ivl'?'flex':'none';$('spRow').style.display=gm==='spell'?'flex':'none';$('spWrap').style.display=gm==='spell'?'':'none';$('rnRow').style.display=gm==='spell'?'none':'';{const mh=document.querySelector('#chordCol .midihint');if(mh)mh.style.display=gm==='spell'?'none':''}$('progRow').style.display=gm==='verlauf'?'flex':'none';$('wdRow').style.display=gm==='wander'?'flex':'none';$('repBtn').style.display='none';$('repBtn').classList.remove('on');$('autoRow').style.display=gm==='wander'||gm==='vamp'||gm==='spell'?'none':'';$('dispRow').style.display=gm==='verlauf'||gm==='inter'||gm==='wander'?'flex':'none';$('how').textContent=({akk:'Spiele den angezeigten Akkord. Die Oktave ist egal.',stufen:'Spiele den Akkord auf der angezeigten Stufe der Tonart.',verlauf:'Spiele die Akkorde der Reihe nach, einen pro Kachel.',inter:'Spiele die Akkorde der Reihe nach. Die Grundtöne wandern um das gewählte Intervall.',wander:'Spiele die Akkorde der Reihe nach. Die Tonart wechselt fortlaufend, ohne Ende.',vamp:'Spiele die beiden Akkorde abwechselnd, so lange du willst.',ivl:'Spiele das angezeigte Intervall vom angegebenen Ton aus.',spell:'Benenne die Akkordtöne mit der richtigen Schreibweise. Ohne MIDI – tippen oder klicken.'})[gm]||'';$('diaRow').style.display=gm==='akk'||gm==='wander'||gm==='vamp'||gm==='ivl'||gm==='spell'?'none':'';$('coptw').style.display=gm==='akk'||gm==='vamp'||gm==='ivl'||gm==='spell'?'none':'';$('diaOnly').checked=DIA[gm];rebuildLists();stopAuto();cur=null;nextC=null;last='';pendingNext=pendingStep=false;$('key').textContent='–';$('key').style.display='';$('next').textContent='Start';$('deg').style.fontSize='';$('deg').textContent='Drück „Start"';$('song').textContent='';$('chord').textContent='';$('prev').textContent='';$('solWrap').style.display='none';applyView();evalHeld();next()};
+$('modeSel').onchange=()=>{gm=$('modeSel').value;jazzSevenths();$('ivRow').style.display=gm==='inter'?'flex':'none';$('ivlRow').style.display=gm==='ivl'?'flex':'none';$('spRow').style.display=gm==='spell'?'flex':'none';$('spWrap').style.display=gm==='spell'?'':'none';$('rnRow').style.display=gm==='spell'?'none':'';{const mh=document.querySelector('#chordCol .midihint');if(mh)mh.style.display=gm==='spell'?'none':''}$('progRow').style.display=gm==='verlauf'?'flex':'none';$('wdRow').style.display=gm==='wander'?'flex':'none';$('repBtn').style.display='none';$('repBtn').classList.remove('on');$('autoRow').style.display=gm==='wander'||gm==='vamp'||gm==='spell'?'none':'';$('dispRow').style.display=gm==='verlauf'||gm==='inter'||gm==='wander'?'flex':'none';$('how').textContent='';$('diaRow').style.display=gm==='akk'||gm==='wander'||gm==='vamp'||gm==='ivl'||gm==='spell'?'none':'';$('coptw').style.display=gm==='akk'||gm==='vamp'||gm==='ivl'||gm==='spell'?'none':'';$('diaOnly').checked=DIA[gm];rebuildLists();stopAuto();cur=null;nextC=null;last='';pendingNext=pendingStep=false;$('key').textContent='–';$('key').style.display='';$('next').textContent='Start';$('deg').style.fontSize='';$('deg').textContent='Drück „Start"';$('song').textContent='';$('chord').textContent='';$('prev').textContent='';$('solWrap').style.display='none';applyView();evalHeld();next()};
 $('perRow').onchange=()=>{if(cur&&cur.prog)showTask()};
 const SCM=[0,2,4,5,7,9,11],SCN=[0,2,3,5,7,8,10],pcMemo={};
 function tokDia(t,minor){const k=t+(minor?'m':'M');if(k in pcMemo)return pcMemo[k];
@@ -931,7 +940,6 @@ function shuf(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.
 let SKN=null;
 /* Skalen der Reihe nach: Grundtöne folgen einer Reihenfolge */
 const SQORD={q5:['Quintenzirkel (C, G, D, A …)',7],q4:['Quartenzirkel (C, F, B♭, E♭ …)',5],up:['Halbtöne aufwärts',1],dn:['Halbtöne abwärts',-1],w:['Ganztöne aufwärts',2],m3:['Kleine Terzen aufwärts',3],M3:['Große Terzen aufwärts',4]};
-const SQHOW={q5:'Spiele die Töne der Skala nacheinander. Die Grundtöne folgen dem Quintenzirkel.',q4:'Spiele die Töne der Skala nacheinander. Die Grundtöne folgen dem Quartenzirkel.',up:'Spiele die Töne der Skala nacheinander. Die Grundtöne steigen in Halbtönen.',dn:'Spiele die Töne der Skala nacheinander. Die Grundtöne fallen in Halbtönen.',w:'Spiele die Töne der Skala nacheinander. Die Grundtöne steigen in Ganztönen.',m3:'Spiele die Töne der Skala nacheinander. Die Grundtöne steigen in kleinen Terzen.',M3:'Spiele die Töne der Skala nacheinander. Die Grundtöne steigen in großen Terzen.'};
 $('scOrd').innerHTML=Object.entries(SQORD).map(([k,[l]])=>`<option value="${k}">${l}</option>`).join('');
 let SQ=null;const gcdSq=(a,b)=>b?gcdSq(b,a%b):a;
 const sqSig=()=>[$('scTask').value,$('scOrd').value,[...scSel.roots].sort().join(),[...scSel.types].sort().join()].join('|');
@@ -1138,7 +1146,7 @@ function kbPlay(m,octs,hand){const KW=34,KH=96,BW=20,BH=60,LB=30,WHp={0:0,2:1,4:
  if(hasF){const y0=KH+12;s+=hand.split('|').map(h=>{const[t,q]=h.split('@');if(q===undefined)return`<text x="0" y="${y0+22}" font-size="13" font-weight="800" fill="currentColor">${t}</text>`;const pp=+q%12,oc=Math.floor(+q/12),cx=pp in WHp?LB+(oc*7+WHp[pp])*KW+KW/2:LB+(oc*7+BKp[pp]+1)*KW;return`<text x="${cx}" y="${y0+51}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${t}</text>`}).join('');
   circ.forEach(([cx,black,k])=>{const cy=y0+(black?10:24),bg=k.dim?(black?(k.root?RTDP:SCDP):(k.root?RTP:SCP)):black?(k.root?RTD:SCD):(k.root?RT:SC),col=black&&(!k.root||k.dim)?'#fff':INK;s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="${bg}" stroke="${INK}" stroke-width="1.5"/><text x="${cx}" y="${cy+4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${col}">${k.f}</text>`})}
  return s+'</svg>'}
-function scShow(){const s=SK;if(!s)return;$('scHow').textContent=s.kind==='play'?(s.hand==='B'?'Spiele jeden Ton mit beiden Händen gleichzeitig, in zwei verschiedenen Oktaven.':s.ord?SQHOW[s.ord]:'Spiele die Töne der Skala nacheinander.'):'Wähle unten die richtige Skala.';const f=$('scFing').checked,m={};let svg;
+function scShow(){const s=SK;if(!s)return;$('scHow').textContent='';const f=$('scFing').checked,m={};let svg;
  if(s.kind==='play'){$('scName').textContent='';
   const B=s.hand==='B',all=$('scShowAll').checked,put=(pos,e,fg,dim)=>{if(m[pos]&&!(m[pos].dim&&!dim))return;m[pos]={root:e.ti===0,label:s.tones[e.ti].name,deg:e.ti===0?(pos>s.rootPc?'8':'1'):s.tones[e.ti].deg,f:f&&fg!=null?fg:null,dim}};
   /* „Tonleiter zeigen“: noch nicht gespielte Töne blass anzeigen */
@@ -1476,7 +1484,19 @@ const sm=m=>LANG==='de'?m:(KEYW[LANG][m]||m);
 const sd=n=>LANG==='de'?`Stufe ${n}`:LANG==='en'?`degree ${n}`:`grado ${n}`;
 const Lg=(e,s)=>LANG==='en'?e:s;
 {const T=`Akkorde¦Chords¦Acordes
-Modus: Akkordtöne¦Mode: Chord spelling¦Modo: Notas del acorde
+Frage: welcher Akkord ist das?¦Question: which chord is this?¦Pregunta: ¿qué acorde es?
+Gemischte Fragen¦Mixed questions¦Preguntas mezcladas
+Quiz: Akkorde¦Quiz: Chords¦Quiz: Acordes
+Gemischte Fragen: Fortgeschritten¦Mixed questions: advanced¦Preguntas mezcladas: avanzado
+Tritonussubstitution¦Tritone substitution¦Sustitución de tritono
+Zwischendominante¦Secondary dominant¦Dominante secundaria
+Auflösung¦Resolution¦Resolución
+Geliehene Akkorde¦Borrowed chords¦Acordes prestados
+Oberstruktur¦Upper structure¦Estructura superior
+Verminderte Symmetrie¦Diminished symmetry¦Simetría disminuida
+Gemeinsame Töne¦Shared notes¦Notas compartidas
+Stufe benennen¦Name the degree¦Nombrar el grado
+Passende Skala¦Matching scale¦Escala adecuada
 Frage: einzelner Akkordton¦Question: single chord tone¦Pregunta: una nota del acorde
 Frage: ganzen Akkord buchstabieren¦Question: spell the whole chord¦Pregunta: deletrear el acorde
 Frage: rückwärts – wovon ist das die Stufe?¦Question: backwards – which chord is it from?¦Pregunta: al revés, ¿de qué acorde es?
@@ -1541,7 +1561,7 @@ Nur bei „alle …“: kleine statt große Sekunde/Terz/Sexte/Septime¦Only wit
 klein¦minor¦menor
 Nur diatonisch: nicht auf der I starten¦Diatonic only: do not start on the I¦Solo diatónico: no empezar en el I
 Start zufällig¦Random start¦Inicio aleatorio
-Modus: Skala benennen¦Mode: Name the scale¦Modo: Nombrar la escala
+Quiz: Skalen¦Quiz: Scales¦Quiz: Escalas
 auf und ab¦up and down¦subir y bajar
 1 Oktave¦1 octave¦1 octava
 2 Oktaven¦2 octaves¦2 octavas
@@ -1551,7 +1571,7 @@ linke Hand¦left hand¦mano izquierda
 Weitere Einstellungen¦More settings¦Más ajustes
 Fingersatz anzeigen¦Show fingering¦Mostrar digitación
 Nach richtiger Antwort automatisch weiter¦Continue automatically after a correct answer¦Continuar automáticamente tras una respuesta correcta
-Skala spielen: Töne einzeln der Reihe nach spielen (Oktavlage egal). Fingersätze gibt es für Ionisch, Äolisch, Harmonisch und Melodisch Moll, für die übrigen Skalen nicht. Der Zähler ist derselbe wie bei den Akkorden.¦Play scale: play the notes one at a time in order (octave does not matter). Fingerings exist for Ionian, Aeolian, Harmonic and Melodic Minor, not for the other scales. The counter is the same as for chords.¦Tocar escala: toca las notas una a una en orden (da igual la octava). Hay digitaciones para jónico, eolio, menor armónica y menor melódica, no para las demás escalas. El contador es el mismo que en los acordes.
+Fingersätze gibt es für Ionisch, Äolisch, Harmonisch und Melodisch Moll, für die übrigen Skalen nicht. Der Zähler ist derselbe wie bei den Akkorden.¦Fingerings exist for Ionian, Aeolian, Harmonic and Melodic Minor, not for the other scales. The counter is the same as for chords.¦Hay digitaciones para jónico, eolio, menor armónica y menor melódica, no para las demás escalas. El contador es el mismo que en los acordes.
 Dein Spiel¦Your playing¦Tu interpretación
 Lösung¦Solution¦Solución
 MIDI verbinden¦Connect MIDI¦Conectar MIDI
@@ -2024,7 +2044,7 @@ langBuild();
 {let l0='en';try{l0=localStorage.getItem('pt-lang')||'en'}catch(e){}if(l0!=='de'&&LANGS.some(x=>x[0]===l0))setLang(l0)}
 /* ===== Routine: Übeplan aus Blöcken mit Zeit, Ablauf, Auswertung und Schwachstellen ===== */
 var RTR=null,RTE=null;
-const RTT={akk:['chord','akk','Zufällige Akkorde'],stufen:['chord','stufen','Stufenakkorde'],verlauf:['chord','verlauf','Progressions'],inter:['chord','inter','Akkordketten'],wander:['chord','wander','Tonart-Wanderung'],vamp:['chord','vamp','Zwei Akkorde im Wechsel'],ivl:['chord','ivl','Intervalle'],spell:['chord','spell','Akkordtöne'],scale:['scale',null,'Skalen'],sight:['sight',null,'Notenlesen'],custom:['custom',null,'Eigener Block']};
+const RTT={akk:['chord','akk','Zufällige Akkorde'],stufen:['chord','stufen','Stufenakkorde'],verlauf:['chord','verlauf','Progressions'],inter:['chord','inter','Akkordketten'],wander:['chord','wander','Tonart-Wanderung'],vamp:['chord','vamp','Zwei Akkorde im Wechsel'],ivl:['chord','ivl','Intervalle'],spell:['chord','spell','Quiz: Akkorde'],scale:['scale',null,'Skalen'],sight:['sight',null,'Notenlesen'],custom:['custom',null,'Eigener Block']};
 const rtEsc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rtLab=b=>b.type==='custom'?rtEsc(b.name||'Eigener Block'):RTT[b.type][2];
 const RT_PH={name:{de:'Name, z. B. Repertoire üben',en:'Name, e.g. repertoire',es:'Nombre, p. ej. repertorio'},note:{de:'Notiz (optional), z. B. Stücke oder Takte',en:'Note (optional), e.g. pieces or bars',es:'Nota (opcional), p. ej. piezas o compases'}};
@@ -2514,11 +2534,7 @@ function ivlShow(){const c=cur,map=ivlSp(c);
  const ar=ivlDirOn()?` <span class="ivlA">${c.up?'↑':'↓'}</span>`:'';
  $('deg').innerHTML=c.free?`<span class="ivlI">${ivlName(c.semi)}</span>${ar}`
   :`<span class="ivlN">${ivlNN(c.start,map)}</span>${ar} <span class="ivlI">${ivlName(c.semi)}</span>`;
- $('song').textContent=c.mel
-  ?(c.free?jmT('Spiel zwei Töne nacheinander, irgendwo auf der Klaviatur.','Play two notes one after the other, anywhere on the keyboard.','Toca dos notas seguidas, en cualquier parte del teclado.')
-          :jmT('Spiel die beiden Töne nacheinander. Die Oktave ist egal.','Play the two notes one after the other. The octave does not matter.','Toca las dos notas seguidas. La octava da igual.'))
-  :(c.free?jmT('Spiel zwei Töne zusammen, irgendwo auf der Klaviatur.','Play two notes together, anywhere on the keyboard.','Toca dos notas juntas, en cualquier parte del teclado.')
-          :jmT('Spiel die beiden Töne zusammen. Die Oktave ist egal.','Play the two notes together. The octave does not matter.','Toca las dos notas juntas. La octava da igual.'));
+ $('song').textContent='';
  $('chord').style.fontSize='';ivlKb([],new Set())}
 
 function ivlKb(held,good){const c=cur;if(!c||!c.ivl){$('solKb').innerHTML='';return}
@@ -2594,8 +2610,154 @@ function ivlInit(){ivlLoad();ivlBuild();
   b.classList.toggle('on',IVLSEL.has(n));ivlSave();if(gm==='ivl')next(true)};
  ['ivlDir','ivlStart','ivlPlay'].forEach(id=>$(id).onchange=()=>{if(gm==='ivl')next(true)});IVLOK=true}
 
+/* ===== Fortgeschrittene Fragen: Beziehungen zwischen Akkorden ===== */
+const ADVQ=['trisub','secdom','ii5','res','mi','ust','dimsym','common','degq','scaleq'];
+const ADVRN=['I','II','III','IV','V','VI','VII'],MAJSC=[0,2,4,5,7,9,11];
+const ADVLAB={trisub:'Tritonussubstitution',secdom:'Zwischendominante',ii5:'ii–V',res:'Auflösung',mi:'Geliehene Akkorde',ust:'Oberstruktur',dimsym:'Verminderte Symmetrie',common:'Gemeinsame Töne',degq:'Stufe benennen',scaleq:'Passende Skala'};
+/* Akkordarten, die im fortgeschrittenen Modus zur Auswahl stehen */
+const ADVTY=['maj','m','7','maj7','m7','m7b5','dim7','6','m6','aug','sus4'];
+const ADVSC=['Ionisch (Dur)','Dorisch','Phrygisch','Lydisch','Mixolydisch','Äolisch (natürlich Moll)','Lokrisch','Melodisch Moll','Lydisch ♯5','Lydisch Dominant','Lokrisch ♮2','Alteriert','Harmonisch Moll','Halbton–Ganzton','Ganzton–Halbton','Ganzton'];
+const ADVSCM={maj:['Ionisch (Dur)','Lydisch'],maj7:['Ionisch (Dur)','Lydisch'],'6':['Ionisch (Dur)'],maj9:['Ionisch (Dur)','Lydisch'],maj13:['Ionisch (Dur)','Lydisch'],maj7s11:['Lydisch'],
+ m:['Dorisch','Äolisch (natürlich Moll)'],m7:['Dorisch','Äolisch (natürlich Moll)'],m9:['Dorisch','Äolisch (natürlich Moll)'],m11:['Dorisch','Äolisch (natürlich Moll)'],m6:['Dorisch'],
+ '7':['Mixolydisch'],'9':['Mixolydisch'],'13':['Mixolydisch'],sus4:['Mixolydisch'],
+ '7s11':['Lydisch Dominant'],'7b9':['Halbton–Ganzton','Alteriert'],'7s9':['Alteriert','Halbton–Ganzton'],'13b9':['Halbton–Ganzton'],
+ m7b5:['Lokrisch','Lokrisch ♮2'],dim7:['Ganzton–Halbton'],mmaj7:['Melodisch Moll','Harmonisch Moll'],aug:['Ganzton','Lydisch ♯5']};
+const advPc=n=>((n%12)+12)%12;
+const advNm=pc=>AKR[advPc(pc)];
+const advD=t=>CHQ.find(x=>x[0]===t);
+const advChN=(nm,t)=>nm+(advD(t)?advD(t)[2]:'');
+const advCh=(pc,t)=>advChN(advNm(pc),t);
+const advPcN=nm=>advPc(S[nm[0]]+(nm.match(/♯/g)||[]).length-(nm.match(/♭/g)||[]).length+(nm.includes('𝄪')?2:0)-(nm.includes('𝄫')?2:0));
+/* Ton auf einer Stufe der Tonart, richtig geschrieben (♭VI in C-Dur = A♭, in E-Dur = C) */
+function advSpell(key,deg,alt){const l=L[(L.indexOf(key[0])+deg)%7],want=advPc(advPcN(key)+MAJSC[deg]+alt);
+ let a=want-S[l];a=((a+6)%12+12)%12-6;return Math.abs(a)>1?null:l+acc(a)}
+
+const ADVGEN={
+ /* Tritonussubstitution: dieselbe Terz und Septime, Grundton einen Tritonus entfernt */
+ trisub(R){const r=rnd(R),pc=advPcN(r);
+  return{kind:'chord',need:1,p:{a:r+'7',back:Math.random()<.5},acc:[[advPc(pc+6),'7']],sol:[advCh(pc+6,'7')],lk:r}},
+ /* Zwischendominante: V7 der jeweiligen Stufe */
+ secdom(R){const k=rnd(R),[dl,ad]=rnd([['ii',5],['iii',6],['IV',0],['V',1],['vi',2]]),nm=advSpell(k,ad,0);
+  if(!nm)return null;
+  return{kind:'chord',need:1,p:{k:k+'-Dur',dl,plain:dl==='V'&&Math.random()<.5},acc:[[advPcN(nm),'7']],sol:[nm+'7'],lk:k+dl}},
+ /* ii–V: der Mollseptakkord davor, in Moll halbvermindert – oder das Ziel der Verbindung */
+ ii5(R){const r=rnd(R),pc=advPcN(r),mode=rnd(['dur','dur','moll','ziel']);
+  if(mode==='ziel'){const t=advPc(pc+5);
+   return{kind:'chord',need:1,p:{a:advCh(pc+7,'m7'),b:r+'7',mode},acc:['maj','maj7','6'].map(x=>[t,x]),
+    sol:[advCh(t,'maj'),advCh(t,'maj7'),advCh(t,'6')],lk:r+mode}}
+  const ty=mode==='moll'?'m7b5':'m7';
+  return{kind:'chord',need:1,p:{a:r+'7',mode},acc:[[advPc(pc+7),ty]],sol:[advCh(pc+7,ty)],lk:r+mode}},
+ /* Auflösung: Quintfall, Halbtonschritt bei der Tritonussub, Trugschluss zur sechsten Stufe */
+ res(R){const r=rnd(R),pc=advPcN(r),mode=rnd(['normal','tri','trug']);
+  if(mode==='trug'){const t=advPc(pc+2);
+   return{kind:'chord',need:1,p:{a:r+'7',mode},acc:[[t,'m'],[t,'m7']],sol:[advCh(t,'m'),advCh(t,'m7')],lk:r+mode}}
+  const t=advPc(mode==='tri'?pc-1:pc+5);
+  return{kind:'chord',need:1,p:{a:r+'7',mode},acc:['maj','maj7','6','m','m7','m6'].map(x=>[t,x]),
+   sol:[advCh(t,'maj'),advCh(t,'m')],lk:r+mode}},
+ /* Molldur-Entlehnung */
+ mi(R){const k=rnd(R),[dg,alt,lab,tys]=rnd([[2,-1,'♭III',['maj','maj7']],[3,0,'iv',['m','m7']],[5,-1,'♭VI',['maj','maj7']],[6,-1,'♭VII',['maj','7','maj7']],[1,0,'ii°',['m7b5']]]);
+  const nm=advSpell(k,dg,alt);if(!nm)return null;const pc=advPcN(nm);
+  return{kind:'chord',need:1,p:{k:k+'-Dur',lab},acc:tys.map(t=>[pc,t]),sol:tys.map(t=>advChN(nm,t)),lk:k+lab}},
+ /* Oberstruktur-Dreiklang über alterierten Dominanten */
+ ust(R){const M={'7s11':2,'7s9':8,'7b9':1},ty=rnd(Object.keys(M)),r=rnd(R),t=advPc(advPcN(r)+M[ty]);
+  return{kind:'chord',need:1,p:{a:r+advD(ty)[2]},acc:[[t,'maj']],sol:[advNm(t)],lk:r+ty}},
+ /* Vier dim7-Akkorde teilen sich dieselben Tasten */
+ dimsym(R){const r=rnd(R),pc=advPcN(r);
+  return{kind:'notes',need:3,p:{a:r+'dim7'},acc:[advPc(pc+3),advPc(pc+6),advPc(pc+9)],
+   sol:[advCh(pc+3,'dim7'),advCh(pc+6,'dim7'),advCh(pc+9,'dim7')],lk:r}},
+ /* Gemeinsame Töne zweier Akkorde */
+ common(R){const T=[...AK.types].length?[...AK.types]:['maj','m','maj7','m7','7'];
+  for(let i=0;i<60;i++){const r1=rnd(R),t1=rnd(T),r2=rnd(R),t2=rnd(T);if(r1===r2)continue;
+   let a,b;try{a=tonesChord(r1,advD(t1));b=tonesChord(r2,advD(t2))}catch(e){continue}
+   const pb=new Set(b.map(x=>x.pc)),sh=a.filter(x=>pb.has(x.pc));
+   if(sh.length<2||sh.length>3||sh.length>=a.length)continue;
+   return{kind:'notes',need:sh.length,p:{a:advChN(r1,t1),b:advChN(r2,t2)},acc:sh.map(x=>x.pc),sol:sh.map(x=>x.name),lk:r1+t1+r2+t2}}
+  return null},
+ /* Stufe eines Akkords in einer Durtonart */
+ degq(R){const k=rnd(R),[dg,alt]=rnd([[0,0],[1,0],[1,-1],[2,0],[2,-1],[3,0],[3,1],[4,0],[5,0],[5,-1],[6,0],[6,-1]]);
+  const nm=advSpell(k,dg,alt);if(!nm)return null;
+  const ty=rnd(['maj','m','7','maj7','m7','m7b5','dim7']);
+  return{kind:'deg',need:0,p:{k:k+'-Dur',ch:advChN(nm,ty)},acc:[dg,alt],sol:[acc(alt)+ADVRN[dg]],lk:k+dg+alt}},
+ /* Akkordskala */
+ scaleq(R){const ty=rnd(Object.keys(ADVSCM)),r=rnd(R);
+  return{kind:'scale',need:0,p:{a:advChN(r,ty)},acc:ADVSCM[ty].slice(),sol:ADVSCM[ty].slice(),lk:r+ty}}
+};
+
+function advPick(sel){const R=[...AK.roots].length?[...AK.roots]:AKR.slice();
+ for(let i=0;i<60;i++){const q=sel==='advmix'?rnd(ADVQ):sel,g=ADVGEN[q];if(!g)return null;
+  const c=g(R);if(!c)continue;
+  const key=q+'|'+(c.lk||'');if(key===last&&R.length>1)continue;last=key;
+  const set=new Set(c.kind==='chord'?ADVTY.concat(c.acc.map(a=>a[1])):[]);
+  return Object.assign({spell:true,q:'adv',adv:q,tyList:CHQ.filter(d=>set.has(d[0])).map(d=>d[0])},c)}
+ return null}
+
+function advText(c){const p=c.p,b=x=>'<b>'+x+'</b>';
+ switch(c.adv){
+  case'trisub':return p.back
+   ?jmT(`${b(p.a)} ist die Tritonussubstitution von welchem Akkord?`,`${b(p.a)} is the tritone sub of which chord?`,`¿De qué acorde es ${b(p.a)} la sustitución de tritono?`)
+   :jmT(`Welcher Akkord vertritt ${b(p.a)} als Tritonussubstitution?`,`Which chord substitutes for ${b(p.a)} as a tritone sub?`,`¿Qué acorde sustituye a ${b(p.a)} como sustitución de tritono?`);
+  case'secdom':return p.plain
+   ?jmT(`Welcher Akkord ist die Doppeldominante in ${b(p.k)}?`,`Which chord is the dominant of the dominant in ${b(p.k)}?`,`¿Cuál es la dominante de la dominante en ${b(p.k)}?`)
+   :jmT(`Welcher Akkord ist ${b('V7/'+p.dl)} in ${b(p.k)}?`,`Which chord is ${b('V7/'+p.dl)} in ${b(p.k)}?`,`¿Qué acorde es ${b('V7/'+p.dl)} en ${b(p.k)}?`);
+  case'ii5':return p.mode==='ziel'
+   ?jmT(`Wohin führt ${b(p.a+' – '+p.b)}?`,`Where does ${b(p.a+' – '+p.b)} lead?`,`¿A dónde lleva ${b(p.a+' – '+p.b)}?`)
+   :p.mode==='moll'
+   ?jmT(`Welcher Akkord geht ${b(p.a)} im Moll-ii–V voraus?`,`Which chord comes before ${b(p.a)} in a minor ii–V?`,`¿Qué acorde precede a ${b(p.a)} en un ii–V menor?`)
+   :jmT(`Welcher Akkord geht ${b(p.a)} im ii–V voraus?`,`Which chord comes before ${b(p.a)} in a ii–V?`,`¿Qué acorde precede a ${b(p.a)} en un ii–V?`);
+  case'res':return p.mode==='trug'
+   ?jmT(`Wohin führt ${b(p.a)} im Trugschluss?`,`Where does ${b(p.a)} go in a deceptive cadence?`,`¿A dónde va ${b(p.a)} en una cadencia rota?`)
+   :p.mode==='tri'
+   ?jmT(`Wohin löst sich ${b(p.a)} als Tritonussubstitution auf?`,`Where does ${b(p.a)} resolve as a tritone sub?`,`¿A dónde resuelve ${b(p.a)} como sustitución de tritono?`)
+   :jmT(`Wohin löst sich ${b(p.a)} auf?`,`Where does ${b(p.a)} resolve?`,`¿A dónde resuelve ${b(p.a)}?`);
+  case'mi':return jmT(`Welcher Akkord ist die geliehene ${b(p.lab)} in ${b(p.k)}?`,`Which chord is the borrowed ${b(p.lab)} in ${b(p.k)}?`,`¿Cuál es el ${b(p.lab)} prestado en ${b(p.k)}?`);
+  case'ust':return jmT(`Welcher Dur-Dreiklang liegt über ${b(p.a)}?`,`Which major triad sits on top of ${b(p.a)}?`,`¿Qué tríada mayor se sitúa sobre ${b(p.a)}?`);
+  case'dimsym':return jmT(`Welche drei dim7-Akkorde greifen sich wie ${b(p.a)}?`,`Which three dim7 chords use the same keys as ${b(p.a)}?`,`¿Qué tres acordes dim7 usan las mismas teclas que ${b(p.a)}?`);
+  case'common':return jmT(`Welche Töne haben ${b(p.a)} und ${b(p.b)} gemeinsam?`,`Which notes do ${b(p.a)} and ${b(p.b)} share?`,`¿Qué notas comparten ${b(p.a)} y ${b(p.b)}?`);
+  case'degq':return jmT(`Welche Stufe ist ${b(p.ch)} in ${b(p.k)}?`,`Which degree is ${b(p.ch)} in ${b(p.k)}?`,`¿Qué grado es ${b(p.ch)} en ${b(p.k)}?`);
+  default:return jmT(`Welche Skala passt zu ${b(p.a)}?`,`Which scale fits ${b(p.a)}?`,`¿Qué escala encaja con ${b(p.a)}?`)}}
+
+const advBold=a=>a.map(x=>'<b>'+x+'</b>').join(' · ');
+function advMine(c){return c.kind==='chord'?(SP.inp[0]?spNm(SP.inp[0])+(SP.ty?advD(SP.ty)[2]:''):'')
+ :c.kind==='deg'?(SP.dg.n!=null?acc(SP.dg.a)+ADVRN[SP.dg.n]:'')
+ :c.kind==='scale'?SP.sc:''}
+function advSol(c,good){if(!good)return jmT('Richtig wäre','Right answer','Respuesta')+': '+advBold(c.sol);
+ if(c.kind==='notes')return advBold(c.sol);
+ const rest=c.sol.filter(x=>x!==advMine(c));
+ return rest.length?jmT('Auch richtig','Also right','También vale')+': '+advBold(rest)
+  :jmT('Einzige Lösung','The only answer','Única respuesta')}
+const advAns=c=>advText(c)+' → '+advBold(c.sol);
+
+function advCheck(c){const ms=Date.now()-SP.t0,marks=[];let bad=0,part=0;
+ const pcOf=g=>((S[g.l]+g.a)%12+12)%12;
+ if(c.kind==='chord'){const p=pcOf(SP.inp[0]);
+  const rootOk=c.acc.some(a=>advPc(a[0])===p),hit=c.acc.some(a=>advPc(a[0])===p&&a[1]===SP.ty);
+  marks.push(rootOk?'ok':'bad');marks.push(hit?'ok':'bad');
+  if(!hit){bad=1;if(rootOk)part=1}}
+ else if(c.kind==='notes'){const want=new Set(c.acc.map(advPc)),got=new Set(SP.inp.map(pcOf));
+  SP.inp.forEach(g=>marks.push(want.has(pcOf(g))?'ok':'bad'));
+  if(got.size!==want.size||![...got].every(x=>want.has(x)))bad=1}
+ else if(c.kind==='deg'){const hit=SP.dg.n===c.acc[0]&&SP.dg.a===c.acc[1];marks.push(hit?'ok':'bad');if(!hit)bad=1}
+ else{const hit=c.acc.includes(SP.sc);marks.push(hit?'ok':'bad');if(!hit)bad=1}
+ SP.res={marks,bad};SP.done=true;spDraw();
+ const fb=$('spFb');
+ if(!bad){fb.textContent='✓ '+jmT('Richtig','Correct','Correcto')+' · '+(ms/1000).toFixed(1).replace('.',LANG==='de'?',':'.')+' s';fb.className='fb ok';
+  okCount++;if(race.on)race.score++;cntTxt()}
+ else{fb.innerHTML='✗ '+(part?jmT('Grundton stimmt, aber die Akkordart nicht.','Root is right, but not the chord type.','La fundamental es correcta, pero no el tipo de acorde.')
+   :jmT('Nicht richtig.','Not right.','No es correcto.'));fb.className='fb bad'}
+ spSol();
+ if(RTR&&RTR.on)try{rtRec('chord',ADVLAB[c.adv]||c.adv,ms,bad)}catch(e){}
+ if(!bad)setTimeout(()=>{if(cur===c&&SP.done)next(true)},1500)}
+
+
+/* Stufen- und Skalen-Chips */
+function spAdvBuild(){const c=cur;if(!c||!c.adv)return;
+ if(c.kind==='deg')$('spDegR').innerHTML=[[-1,'♭'],[0,'♮'],[1,'♯']].map(([a,s])=>`<button type="button" class="chip${SP.dg.a===a?' on':''}" data-dga="${a}">${s}</button>`).join('')
+   +ADVRN.map((n,i)=>`<button type="button" class="chip${SP.dg.n===i?' on':''}" data-dg="${i}">${n}</button>`).join('');
+ if(c.kind==='scale')$('spScR').innerHTML=ADVSC.map(n=>`<button type="button" class="chip${SP.sc===n?' on':''}" data-sc="${n}">${n}</button>`).join('')}
+
+
 /* ===== Akkordtöne benennen (ohne MIDI, Eingabe per Klick oder Tastatur) ===== */
-const SP={q:'one',inp:[],t0:0,done:false,res:null};
+const SP={q:'one',inp:[],t0:0,done:false,res:null,ty:'',tys:new Set(),dg:{n:null,a:0},sc:''};
 /* Stufennamen: zusammengesetzte Stufe nur, wenn der Ton wirklich über der Oktave liegt */
 const SPDG={0:['Grundton','root','fundamental'],2:['Terz','third','tercera'],4:['Quinte','fifth','quinta'],
  6:['Septime','seventh','séptima'],1:['None','ninth','novena'],3:['Undezime','eleventh','oncena'],5:['Tredezime','thirteenth','trecena']};
@@ -2608,22 +2770,38 @@ const SPCAND=[];for(const l of L)for(const a of[-1,0,1])SPCAND.push(l+acc(a));
 function spPick(){
  const roots=[...AK.roots],defs=CHQ.filter(d=>AK.types.has(d[0]));
  if(!roots.length||!defs.length)return null;
- const q=$('spQ').value;
+ const sel=$('spQ').value;
+ if(sel==='advmix'||ADVQ.includes(sel))return advPick(sel);
  for(let t=0;t<80;t++){
+  const q=sel==='mix'?rnd(['one','all','rev','chord']):sel;
   const r0=rnd(roots),d=rnd(defs);
   /* Beide enharmonischen Schreibweisen kommen vor – das ist der Kern der Übung */
   const r=(ENH[r0]&&Math.random()<.5)?ENH[r0]:r0,ts=tonesChord(r,d),nm=r+d[2];
-  if(q==='all'){if(nm===last&&roots.length*defs.length>1)continue;last=nm;
+  const uniq=roots.length*defs.length>1;
+  if(q==='all'){if(nm===last&&uniq)continue;last=nm;
    return{spell:true,q,root:r,def:d,ts,name:nm,need:ts.length}}
-  const k=1+Math.floor(Math.random()*(ts.length-1)),iv=d[3][k],dg=spDeg(iv[0],iv[1]);
-  if(q==='one'){const key=nm+'|'+k;if(key===last&&roots.length*defs.length>1)continue;last=key;
-   return{spell:true,q,root:r,def:d,ts,name:nm,k,dg,need:1}}
+  if(q==='chord'){const ans=spChordAns(ts,defs);if(!ans.length)continue;
+   if(nm===last&&uniq)continue;last=nm;
+   const shuf=ts.map(spNm);for(let i=shuf.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const x=shuf[i];shuf[i]=shuf[j];shuf[j]=x}
+   return{spell:true,q,root:r,def:d,ts,name:nm,shuf,ans,need:1}}
+  const k=1+Math.floor(Math.random()*(ts.length-1)),iv=d[3][k];
+  if(q==='one'){const key=nm+'|'+k;if(key===last&&uniq)continue;last=key;
+   return{spell:true,q,root:r,def:d,ts,name:nm,k,iv,need:1}}
   /* Rückwärts: welche Grundtöne haben diesen Ton auf dieser Stufe? */
   const note=ts[k],ans=spRev(note,iv[1],defs);
   if(!ans.length)continue;
-  const key2=spNm(note)+'|'+iv[1];if(key2===last&&roots.length*defs.length>1)continue;last=key2;
-  return{spell:true,q,root:r,def:d,ts,name:nm,k,dg,note,idx:iv[1],ans,need:1}}
+  const key2=spNm(note)+'|'+iv[1];if(key2===last&&uniq)continue;last=key2;
+  return{spell:true,q,root:r,def:d,ts,name:nm,k,iv,note,idx:iv[1],ans,need:1}}
  return null}
+
+/* Alle Akkorde, deren Töne genau so geschrieben werden wie die gezeigten */
+function spChordAns(ts,defs){const want=ts.map(spNm).slice().sort().join('|'),out=[],seen=new Set();
+ for(const rc of SPCAND)for(const d of defs){
+  if(d[3].length!==ts.length)continue;
+  let t2;try{t2=tonesChord(rc,d)}catch(e){continue}
+  const k=rc+'|'+d[0];
+  if(!seen.has(k)&&t2.map(spNm).slice().sort().join('|')===want){seen.add(k);out.push({root:rc,def:d})}}
+ return out}
 
 /* Alle Grundtöne, bei denen der gesuchte Ton auf der gefragten Stufe steht */
 function spRev(note,idx,defs){const out=[],seen=new Set(),want=spNm(note);
@@ -2640,14 +2818,41 @@ function spAcc(a){if(!SP.inp.length)return;SP.inp[SP.inp.length-1].a=a;spDraw()}
 function spDel(){const n=SP.inp[SP.inp.length-1];
  if(n&&n.a)n.a=0;else SP.inp.pop();spDraw()}
 function spClr(){SP.inp=[];spDraw()}
+/* Stufenname erst beim Anzeigen bilden, sonst bleibt er in der Sprache von vorhin stehen */
+const spDgOf=c=>c&&c.iv?spDeg(c.iv[0],c.iv[1]):'';
+const spTyN=d=>d[2]||d[0];
+
+function spTypesBuild(){const box=$('spTypes');if(!box)return;
+ const lst=cur&&cur.tyList&&cur.tyList.length?cur.tyList:null;
+ box.innerHTML=CHQ.filter(d=>lst?lst.includes(d[0]):AK.types.has(d[0]))
+  .map(d=>`<button type="button" class="chip${spTyOn(d[0])?' on':''}" data-t="${d[0]}">${spTyN(d)}</button>`).join('')}
+/* Rückwärtsfrage: alle passenden Akkordarten ankreuzen, sonst genau eine */
+const spMulti=()=>!!(cur&&cur.spell&&cur.q==='rev');
+const spTyOn=t=>spMulti()?SP.tys.has(t):SP.ty===t;
+const spTySel=()=>spMulti()?[...SP.tys]:(SP.ty?[SP.ty]:[]);
 
 function spDraw(){const c=cur;if(!c||!c.spell)return;
  const need=c.need,box=$('spIn');let h='';
  for(let i=0;i<need;i++){const n=SP.inp[i],m=SP.res&&SP.res.marks?SP.res.marks[i]:'';
   h+=`<span class="spSlot${n?' has':''}${m?' '+m:''}">${n?spNm(n):'·'}</span>`}
+ const wantTy=c.q==='chord'||c.q==='rev'||(c.adv&&c.kind==='chord');
+ if(wantTy){const m=SP.res&&SP.res.marks?SP.res.marks[1]:'',sel=spTySel();
+  h+=`<span class="spSlot${sel.length?' has':''}${m?' '+m:''}">${sel.length?sel.map(t=>spTyN(CHQ.find(x=>x[0]===t))).join(' · '):'·'}</span>`}
+ if(c.adv&&c.kind==='deg'){const m=SP.res&&SP.res.marks?SP.res.marks[0]:'';
+  h+=`<span class="spSlot${SP.dg.n!=null?' has':''}${m?' '+m:''}">${SP.dg.n!=null?acc(SP.dg.a)+ADVRN[SP.dg.n]:'·'}</span>`}
+ if(c.adv&&c.kind==='scale'){const m=SP.res&&SP.res.marks?SP.res.marks[0]:'';
+  h+=`<span class="spSlot sc${SP.sc?' has':''}${m?' '+m:''}">${SP.sc||'·'}</span>`}
  box.innerHTML=h;
+ const noNote=!!(c.adv&&(c.kind==='deg'||c.kind==='scale'));
+ $('spTypes').style.display=wantTy?'':'none';
+ $('spDegR').style.display=c.adv&&c.kind==='deg'?'':'none';
+ $('spScR').style.display=c.adv&&c.kind==='scale'?'':'none';
+ $('spLet').style.display=noNote?'none':'';$('spAcc').style.display=noNote?'none':'';
+ {const kh=$('spKbHint');if(kh)kh.style.display=noNote?'none':''}
  const ok=$('spOk');ok.textContent=SP.done?jmT('Weiter','Next','Siguiente'):jmT('Prüfen','Check','Comprobar');
- ok.disabled=!SP.done&&SP.inp.length<need}
+ ok.disabled=!SP.done&&(c.adv
+  ?(c.kind==='chord'?(!SP.inp.length||!SP.ty):c.kind==='notes'?SP.inp.length<need:c.kind==='deg'?SP.dg.n==null:!SP.sc)
+  :(SP.inp.length<need||(c.q==='chord'&&!SP.ty)||(c.q==='rev'&&!SP.tys.size)))}
 
 function spBuild(){
  $('spLet').innerHTML=L.map(l=>`<button type="button" class="chip" data-l="${l}">${l}</button>`).join('');
@@ -2655,54 +2860,87 @@ function spBuild(){
   .map(([a,s])=>`<button type="button" class="chip" data-a="${a}">${s}</button>`).join('')}
 
 /* ---- Anzeige ---- */
-function spShow(){const c=cur;SP.inp=[];SP.done=false;SP.res=null;SP.t0=Date.now();
- $('key').style.display='none';$('repBtn').style.display='none';$('deg').style.fontSize='1.5rem';
+function spShow(){const c=cur;SP.inp=[];SP.ty='';SP.tys=new Set();SP.dg={n:null,a:0};SP.sc='';SP.done=false;SP.res=null;SP.t0=Date.now();
+ $('key').style.display='none';$('repBtn').style.display='none';$('deg').style.fontSize=c.adv?'1.25rem':'1.5rem';
  $('chord').textContent='';$('spFb').textContent='';$('spFb').className='fb';
+ if(c.adv){$('deg').innerHTML=advText(c);$('song').textContent='';spTypesBuild();spAdvBuild();spDraw();return}
+ const dg=spDgOf(c);
  if(c.q==='all')$('deg').innerHTML=jmT('Buchstabiere','Spell','Deletrea')+' <b>'+c.name+'</b>';
- else if(c.q==='one')$('deg').innerHTML=jmT('Die','The','La')+' <b>'+c.dg+'</b> '+jmT('von','of','de')+' <b>'+c.name+'</b>?';
- else $('deg').innerHTML='<b>'+spNm(c.note)+'</b> '+jmT('ist die','is the','es la')+' <b>'+c.dg+'</b> '+jmT('von welchem Akkord?','of which chord?','¿de qué acorde?');
- $('song').textContent=c.q==='all'
-  ?jmT('Alle Töne der Reihe nach, mit richtiger Schreibweise.','All notes in order, spelled correctly.','Todas las notas en orden, bien escritas.')
-  :c.q==='rev'?jmT('Gib den Grundton an. Es kann mehrere richtige Antworten geben.','Name the root. There can be more than one right answer.','Indica la fundamental. Puede haber más de una respuesta.')
-  :jmT('Achte auf die Schreibweise, nicht nur auf die Taste.','Mind the spelling, not just the key.','Fíjate en la escritura, no solo en la tecla.');
- spDraw()}
+ else if(c.q==='one')$('deg').innerHTML=LANG==='en'?`The <b>${dg}</b> of the <b>${c.name}</b> chord?`
+  :LANG==='es'?`¿Cuál es la <b>${dg}</b> del acorde <b>${c.name}</b>?`
+  :`Die <b>${dg}</b> vom Akkord <b>${c.name}</b>?`;
+ else if(c.q==='chord')$('deg').innerHTML='<span class="spQt">'+jmT('Welcher Akkord ist das?','Which chord is this?','¿Qué acorde es?')+'</span><b>'+c.shuf.join(' · ')+'</b>';
+ else{const n='<b>'+spNm(c.note)+'</b>';
+  $('deg').innerHTML=LANG==='en'?`${n} is the <b>${dg}</b> of which chord?`
+   :LANG==='es'?`¿De qué acorde es ${n} la <b>${dg}</b>?`
+   :`${n} ist die <b>${dg}</b> von welchem Akkord?`}
+ $('song').textContent='';
+ spTypesBuild();spDraw()}
 
 /* ---- Auswertung ---- */
 function spCheck(){const c=cur;if(!c||!c.spell||SP.done||SP.inp.length<c.need)return;
- const ms=Date.now()-SP.t0,marks=[];let bad=0,enh=0;
- if(c.q==='rev'){const g=SP.inp[0],gn=spNm(g);
-  const hit=c.ans.some(a=>a.root===gn);
-  const near=!hit&&c.ans.some(a=>parse(a.root).semi===((S[g.l]+g.a)%12+12)%12);
-  marks.push(hit?'ok':'bad');if(!hit){bad=1;if(near)enh=1}}
+ if(c.adv)return advCheck(c);
+ if(c.q==='chord'&&!SP.ty)return;
+ if(c.q==='rev'&&!SP.tys.size)return;
+ if(c.adv&&(c.kind==='chord'&&!SP.ty||c.kind==='deg'&&SP.dg.n==null||c.kind==='scale'&&!SP.sc))return;
+ const ms=Date.now()-SP.t0,marks=[];let bad=0,enh=0,part=0;
+ const pcOf=g=>((S[g.l]+g.a)%12+12)%12;
+ if(c.q==='chord'){const g=SP.inp[0],gn=spNm(g);
+  const hit=c.ans.some(a=>a.root===gn&&a.def[0]===SP.ty);
+  marks.push(hit?'ok':'bad');marks.push(hit?'ok':'bad');
+  if(!hit){bad=1;
+   /* Gleiche Tasten, nur anders geschrieben? */
+   const want=c.ts.map(t=>t.pc).slice().sort().join(',');
+   const d=CHQ.find(x=>x[0]===SP.ty);
+   if(d)try{if(tonesChord(gn,d).map(t=>t.pc).slice().sort().join(',')===want)enh=1}catch(e){}}}
+ else if(c.q==='rev'){const g=SP.inp[0],gn=spNm(g);
+  /* Richtig nur, wenn genau alle passenden Akkordarten angekreuzt sind */
+  const need=[...new Set(c.ans.filter(a=>a.root===gn).map(a=>a.def[0]))],got=[...SP.tys];
+  const rootOk=need.length>0,hit=rootOk&&got.length===need.length&&got.every(t=>need.includes(t));
+  const near=!rootOk&&c.ans.some(a=>parse(a.root).semi===pcOf(g));
+  marks.push(rootOk?'ok':'bad');marks.push(hit?'ok':'bad');
+  if(!hit){bad=1;if(near)enh=1;if(rootOk)part=1}}
  else{const want=c.q==='all'?c.ts:[c.ts[c.k]];
   want.forEach((w,i)=>{const g=SP.inp[i];
    if(g&&g.l===w.l&&g.a===w.a)marks.push('ok');
-   else if(g&&(((S[g.l]+g.a)%12+12)%12)===w.pc){marks.push('enh');bad++;enh++}
+   else if(g&&pcOf(g)===w.pc){marks.push('enh');bad++;enh++}
    else{marks.push('bad');bad++}})}
  SP.res={marks};SP.done=true;spDraw();
  const fb=$('spFb');
  if(!bad){fb.textContent='✓ '+jmT('Richtig','Correct','Correcto')+' · '+(ms/1000).toFixed(1).replace('.',LANG==='de'?',':'.')+' s';fb.className='fb ok';
   okCount++;if(race.on)race.score++;cntTxt()}
- else{fb.innerHTML=(enh?'✗ '+jmT('Richtige Taste, falscher Name.','Right key, wrong name.','Tecla correcta, nombre equivocado.')
-   :'✗ '+jmT('Nicht richtig.','Not right.','No es correcto.'));fb.className='fb bad'}
+ else{fb.innerHTML='✗ '+(enh?jmT('Richtige Taste, falscher Name.','Right key, wrong name.','Tecla correcta, nombre equivocado.')
+   :part?jmT('Grundton stimmt, aber nicht alle passenden Akkordarten.','Root is right, but not every matching chord type.','La fundamental es correcta, pero no todos los tipos de acorde.')
+   :jmT('Nicht richtig.','Not right.','No es correcto.'));fb.className='fb bad'}
  spSol();
  if(RTR&&RTR.on)try{rtRec('chord',c.name,ms,bad,{r:AKR[parse(c.root).semi%12],d:c.def[0]})}catch(e){}
  /* Richtig gelöst: ohne Zutun weiter, damit man im Fluss bleibt */
- if(!bad)setTimeout(()=>{if(cur===c&&SP.done)next(true)},800)}
+ if(!bad)setTimeout(()=>{if(cur===c&&SP.done)next(true)},1500)}
 
 function spSol(){const c=cur,good=SP.res&&SP.res.marks&&SP.res.marks.every(m=>m==='ok');
- if(c.q==='rev'){const g=[...new Set(c.ans.map(a=>a.root))],mine=SP.inp[0]?spNm(SP.inp[0]):'',
-   rest=g.filter(x=>x!==mine);
-  $('chord').innerHTML=(good?(rest.length?jmT('Auch richtig','Also right','También vale')+': <b>'+rest.join(' · ')+'</b>':jmT('Einzige Lösung','The only answer','Única respuesta'))
-    :jmT('Richtig wäre','Right answer','Respuesta')+': <b>'+g.join(' · ')+'</b>')
-   +' <span class="spWhy">('+c.ans.slice(0,4).map(a=>a.root+a.def[2]).join(', ')+(c.ans.length>4?' …':'')+')</span>'}
+ if(c.adv){$('chord').innerHTML=advSol(c,!!(SP.res&&!SP.res.bad));return}
+ if(c.q==='chord'){const all=[...new Set(c.ans.map(a=>a.root+a.def[2]))],
+   mine=(SP.inp[0]?spNm(SP.inp[0]):'')+(SP.ty?CHQ.find(x=>x[0]===SP.ty)[2]:''),
+   rest=all.filter(x=>x!==mine);
+  $('chord').innerHTML=good?(rest.length?jmT('Auch richtig','Also right','También vale')+': <b>'+rest.join(' · ')+'</b>'
+    :jmT('Einzige Lösung','The only answer','Única respuesta'))
+   :jmT('Richtig wäre','Right answer','Respuesta')+': <b>'+all.join(' · ')+'</b>'}
+ else if(c.q==='rev'){const cap=a=>a.slice(0,8).join(' · ')+(a.length>8?' …':''),
+   all=[...new Set(c.ans.map(a=>a.root+a.def[2]))],
+   gn=SP.inp[0]?spNm(SP.inp[0]):'',
+   mine=new Set(c.ans.filter(a=>a.root===gn).map(a=>a.root+a.def[2])),
+   rest=all.filter(x=>!mine.has(x));
+  $('chord').innerHTML=good?(rest.length?jmT('Auch richtig','Also right','También vale')+': <b>'+cap(rest)+'</b>'
+     :jmT('Einzige Lösung','The only answer','Única respuesta'))
+   :jmT('Richtig wäre','Right answer','Respuesta')+': <b>'+cap(all)+'</b>'}
  else if(c.q==='all')$('chord').innerHTML='<b>'+c.name+'</b> = '+c.ts.map(spNm).join(' · ');
- else $('chord').innerHTML='<b>'+c.dg+'</b> '+jmT('von','of','de')+' '+c.name+' = <b>'+spNm(c.ts[c.k])+'</b>'}
+ else $('chord').innerHTML='<b>'+spDgOf(c)+'</b> '+jmT('von','of','de')+' '+c.name+' = <b>'+spNm(c.ts[c.k])+'</b>'}
 
 function spReveal(){if(!cur||!cur.spell)return;SP.done=true;spSol();spDraw()}
 
 function spKey(e){if(area!=='chord'||!cur||!cur.spell||LEARN.chord)return;
  if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(cur.adv&&(cur.kind==='deg'||cur.kind==='scale')&&e.key!=='Enter')return;
  const k=e.key,t=e.target;
  if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
  if(k==='Enter'){if(t&&t.tagName==='BUTTON')return;/* der Knopf löst selbst aus */
@@ -2721,9 +2959,15 @@ function spKey(e){if(area!=='chord'||!cur||!cur.spell||LEARN.chord)return;
 function spInit(){spBuild();
  $('spLet').onclick=e=>{const b=e.target.closest('[data-l]');if(b&&!SP.done)spPut(b.dataset.l)};
  $('spAcc').onclick=e=>{const b=e.target.closest('[data-a]');if(b&&!SP.done)spAcc(+b.dataset.a)};
+ $('spTypes').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||SP.done)return;
+  const t=b.dataset.t;if(spMulti()){if(SP.tys.has(t))SP.tys.delete(t);else SP.tys.add(t)}else SP.ty=SP.ty===t?'':t;spTypesBuild();spDraw()};
  $('spDel').onclick=()=>{if(!SP.done)spDel()};
  $('spOk').onclick=()=>{SP.done?next(true):spCheck()};
+ $('spDegR').onclick=e=>{if(SP.done)return;const n=e.target.closest('[data-dg]');if(n){SP.dg.n=+n.dataset.dg;spAdvBuild();spDraw();return}
+  const a=e.target.closest('[data-dga]');if(a){SP.dg.a=+a.dataset.dga;spAdvBuild();spDraw()}};
+ $('spScR').onclick=e=>{if(SP.done)return;const b=e.target.closest('[data-sc]');if(b){SP.sc=SP.sc===b.dataset.sc?'':b.dataset.sc;spAdvBuild();spDraw()}};
  $('spSol').onclick=()=>{spReveal()};
+ $('lbChordA').addEventListener('click',()=>{if(gm==='spell')setTimeout(spTypesBuild,0)});
  $('spQ').onchange=()=>{if(gm==='spell')next(true)};
  document.addEventListener('keydown',spKey)}
 
